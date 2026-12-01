@@ -1,7 +1,6 @@
 import { Resend } from "resend";
 import ContactEmail from "@/../emails/ContactEmail";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 interface SendContactEmailProps {
 	name: string;
@@ -14,6 +13,7 @@ interface SendContactEmailProps {
 
 export async function sendContactEmail({ name, email, company, service, budget, message }: SendContactEmailProps) {
 	try {
+		const resend = new Resend(process.env.RESEND_API_KEY);
 		// Send email to admin
 		const adminResponse = await resend.emails.send({
 			from: "NO-REPLY <no-reply@solutioneers.in>",

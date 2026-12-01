@@ -1,31 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import ThemeProvider from "@/components/ThemeProvider";
 import "./globals.scss";
-
 export const metadata: Metadata = {
-  title: "Solutioneers Infotech",
+  title: "Solutioneers - Ideas into digital possibilities",
+  description:
+    "Business registration, branding, marketing, websites, ERP, CRM and custom software. Your digital transformation partner in India.",
 };
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body>
-        <ThemeProvider>
-          <Header />
-          <div className="scroll-container">
-
-            <main>
-              {children}
-            </main>
-
-            <Footer />
-
-          </div>
-        </ThemeProvider>
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

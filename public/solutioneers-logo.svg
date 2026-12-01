@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="180" viewBox="0 0 900 180">
+  <g fill="none" stroke="#cefa70" stroke-linecap="round" stroke-width="12">
+    <path d="M70 42v96"/>
+    <path d="M111.6 66L28.4 114"/>
+    <path d="M28.4 66l83.2 48"/>
+  </g>
+  <text x="150" y="125" fill="#f1f4f0" font-family="Inter, Arial, sans-serif" font-size="94" font-weight="600" letter-spacing="-4">Solutioneers</text>
+  <circle cx="696" cy="118" r="8" fill="#cefa70"/>
+</svg>

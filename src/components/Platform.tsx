@@ -1,0 +1,652 @@
+﻿"use client";
+import { useState, type FormEvent } from "react";
+import {
+  LuAsterisk,
+  LuAudioLines,
+  LuBuilding2,
+  LuChartNoAxesCombined,
+  LuCheck,
+  LuChevronDown,
+  LuCodeXml,
+  LuCommand,
+  LuLayers,
+  LuMenu,
+  LuPalette,
+  LuPlus,
+  LuX,
+} from "react-icons/lu";
+import { products } from "@/lib/products";
+const services = [
+  {
+    icon: LuBuilding2,
+    label: "Business registration",
+    title: "Start with strong foundations.",
+    text: "Navigate business setup in India with support for LLP, Private Limited, and NGO registration.",
+    tags: ["LLP & Pvt. Ltd.", "NGO registration", "Business setup"],
+  },
+  {
+    icon: LuPalette,
+    label: "Brand & experience design",
+    title: "Make your first impression count.",
+    text: "Turn what makes your business different into an identity people recognise and experiences they enjoy.",
+    tags: ["Logo & identity", "UI/UX design", "Brand strategy"],
+  },
+  {
+    icon: LuCodeXml,
+    label: "Websites & applications",
+    title: "Build your digital front door.",
+    text: "Thoughtful websites and custom applications that connect your business with the people who need it.",
+    tags: ["Web development", "E-commerce", "Custom software"],
+  },
+  {
+    icon: LuChartNoAxesCombined,
+    label: "Marketing & growth",
+    title: "Turn visibility into opportunity.",
+    text: "Bring your brand to the right audience with a connected approach to content, search, and digital marketing.",
+    tags: ["SEO", "Social media", "Digital campaigns"],
+  },
+  {
+    icon: LuLayers,
+    label: "ERP, CRM & automation",
+    title: "Make the everyday work better.",
+    text: "Connect your teams, customer relationships, and operations with software built around the way you work.",
+    tags: ["ERP & CRM", "Integrations", "Workflow automation"],
+  },
+  {
+    icon: LuCommand,
+    label: "Technology consulting",
+    title: "Solve what comes next.",
+    text: "Find a practical path from your current systems to your next stage of growth, with a team to build it alongside you.",
+    tags: ["Digital strategy", "Modernisation", "Ongoing support"],
+  },
+];
+const faqs = [
+  [
+    "Can you help us start a business from scratch?",
+    "Yes. We can help with entity registration in India, then bring your brand, website, marketing, and business software together. We will scope each stage with you before work begins.",
+  ],
+  [
+    "Can we work with you on just one service?",
+    "Absolutely. Start with a logo, website, marketing engagement, or software project. You can bring in other services whenever your business needs them.",
+  ],
+  [
+    "Do you build custom ERP and CRM solutions?",
+    "Yes. We start by understanding your workflows and existing tools, then plan the modules, integrations, and implementation around your requirements.",
+  ],
+  [
+    "How much will my project cost?",
+    "Pricing depends on scope, integrations, and delivery needs. Tell us about your goals and budget, and we will discuss a suitable approach before sharing a proposal.",
+  ],
+];
+function Brand() {
+  return (
+    <a className="brand" href="#home" aria-label="Solutioneers home">
+      <LuAsterisk />
+      Solutioneers<span>.</span>
+    </a>
+  );
+}
+function productHref(p: (typeof products)[number]) {
+  return (
+    p.url ||
+    `mailto:info@solutioneers.in?subject=${encodeURIComponent(`Tell me about ${p.name}`)}`
+  );
+}
+export default function Platform() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    const serviceSelect = form.elements.namedItem(
+      "service",
+    ) as HTMLSelectElement;
+    if (data.service === "other")
+      data.message = `Service: ${serviceSelect.selectedOptions[0].text}\n\n${data.message}`;
+    setStatus("sending");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(
+        process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "/api/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+          signal: controller.signal,
+        },
+      );
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error("Submission failed");
+      setStatus("success");
+      form.reset();
+    } catch {
+      setStatus("error");
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <div className="shell nav-shell">
+          <Brand />
+          <button
+            className="menu-toggle"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <LuX /> : <LuMenu />}
+          </button>
+          <nav
+            id="navigation"
+            className={menuOpen ? "open" : ""}
+            aria-label="Main navigation"
+            onClick={() => setMenuOpen(false)}
+          >
+            <a href="#services">What we do</a>
+            <a href="#about">Who we are</a>
+            <a href="#products">Our products</a>
+            <a href="#process">Our approach</a>
+            <a className="button small" href="#contact">
+              Let’s talk <span className="button-dot" />
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main id="main">
+        <section className="hero shell" id="home">
+          <div>
+            <p className="eyebrow">
+              <span />
+              YOUR AMBITION. OUR ENGINEERING.
+            </p>
+            <h1>
+              Big ideas.
+              <br />
+              Real businesses.
+              <br />
+              <em>Digital possibilities.</em>
+            </h1>
+            <p className="hero-description">
+              From your first registration to your next big transformation. We
+              bring business, design, and technology together to move you
+              forward.
+            </p>
+            <div className="hero-actions">
+              <a className="button" href="#contact">
+                Build with us <LuPlus />
+              </a>
+              <a className="text-link" href="#services">
+                Explore our services <LuChevronDown />
+              </a>
+            </div>
+            <div className="hero-note">
+              <i />
+              Rooted in India. Built for what’s next.
+            </div>
+          </div>
+          <div
+            className="hero-art"
+            role="img"
+            aria-label="Connected business ecosystem: foundations, brand, technology and growth"
+          >
+            <div className="art-grid" />
+            <div className="orbit one" />
+            <div className="orbit two" />
+            <div className="orbit three" />
+            <div className="orbit-core">
+              <LuAsterisk />
+              <span>ideas into impact</span>
+            </div>
+            <div className="floating-label strategy">
+              <LuBuilding2 />
+              <span>
+                Start strong<small>Business foundations</small>
+              </span>
+              <LuCheck />
+            </div>
+            <div className="floating-label design">
+              <LuPalette />
+              <span>
+                Stand out<small>Brand & design</small>
+              </span>
+            </div>
+            <div className="floating-label technology">
+              <LuCodeXml />
+              <span>
+                Build better<small>Technology that fits</small>
+              </span>
+              <LuCheck />
+            </div>
+            <div className="floating-label growth">
+              <LuChartNoAxesCombined />
+              <span>
+                Go further<small>Growth, connected.</small>
+              </span>
+            </div>
+            <div className="art-caption">ONE PARTNER. EVERY STAGE.</div>
+          </div>
+        </section>
+        <div className="capability-strip">
+          <div className="shell">
+            <span>START.</span>
+            <LuAsterisk />
+            <span>DESIGN.</span>
+            <LuAsterisk />
+            <span>BUILD.</span>
+            <LuAsterisk />
+            <span>GROW.</span>
+            <LuAsterisk />
+            <span>TRANSFORM.</span>
+          </div>
+        </div>
+        <section className="section shell" id="services">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">WHAT WE DO</p>
+              <h2>
+                Everything you need.
+                <br />
+                <span>Connected by one team.</span>
+              </h2>
+            </div>
+            <p>
+              Less juggling between vendors.
+              <br />
+              More moving your business forward.
+              <br />
+              Find the right support for your next step.
+            </p>
+          </div>
+          <div className="services-grid">
+            {services.map(({ icon: Icon, ...s }) => (
+              <article className="service-card" key={s.label}>
+                <div className="service-top">
+                  <Icon />
+                  <span>{s.label}</span>
+                </div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <div className="tags">
+                  {s.tags.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </div>
+                <a
+                  className="service-cta"
+                  href="#contact"
+                  aria-label={`Discuss ${s.label}`}
+                >
+                  Let’s explore <LuPlus />
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="about-section" id="about">
+          <div className="shell about-grid">
+            <div>
+              <p className="eyebrow">THE SOLUTIONEERS WAY</p>
+              <h2>
+                We see the
+                <br />
+                whole picture.
+                <br />
+                <em>Then build it.</em>
+              </h2>
+            </div>
+            <div className="about-copy">
+              <p className="large-copy">
+                A great business needs more than a great website. It needs the
+                right foundations, a clear identity, and systems that work
+                together.
+              </p>
+              <p>
+                That’s why Solutioneers brings business setup, creative
+                thinking, and software engineering under one roof. Whether
+                you’re a founder starting out, an NGO making a difference, or an
+                established organisation ready to evolve — we meet you where you
+                are.
+              </p>
+              <div className="principles">
+                {[
+                  "Your goals, before our tools",
+                  "One team, from idea to implementation",
+                  "Practical solutions, built around you",
+                ].map((t) => (
+                  <div key={t}>
+                    <LuCheck />
+                    {t}
+                  </div>
+                ))}
+              </div>
+              <a className="text-link" href="#contact">
+                Meet your next technology partner <LuPlus />
+              </a>
+            </div>
+          </div>
+        </section>
+        <section className="section shell" id="products">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">BUILT BY SOLUTIONEERS</p>
+              <h2>
+                Our thinking.
+                <br />
+                <span>In product form.</span>
+              </h2>
+            </div>
+            <p>
+              Explore the products in our ecosystem.
+              <br />
+              Different ideas. The same drive
+              <br />
+              to make technology useful.
+            </p>
+          </div>
+          <div className="products-grid">
+            {products.map((p) => (
+              <article className={`product-card ${p.color}`} key={p.name}>
+                <div className="product-art" aria-hidden="true">
+                  <div className="product-orbit" />
+                  <span className="product-initial">
+                    {p.name === "TeleAI" ? <LuAudioLines /> : p.initial}
+                  </span>
+                  <div className="product-lines">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                </div>
+                <div className="product-info">
+                  <p>THE SOLUTIONEERS ECOSYSTEM</p>
+                  <h3>{p.name}</h3>
+                  <a
+                    className="text-link"
+                    href={productHref(p)}
+                    target={p.url ? "_blank" : undefined}
+                    rel={p.url ? "noopener noreferrer" : undefined}
+                  >
+                    {p.url ? "Visit product" : "Enquire about this product"}
+                    <LuPlus />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="section process-section" id="process">
+          <div className="shell">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">HOW WE WORK</p>
+                <h2>
+                  A clear path.
+                  <br />
+                  <span>A shared destination.</span>
+                </h2>
+              </div>
+              <p>
+                No unnecessary complexity.
+                <br />
+                Just a thoughtful process that keeps
+                <br />
+                you involved, from day one.
+              </p>
+            </div>
+            <div className="process-grid">
+              {[
+                {
+                  label: "Discover",
+                  text: "We listen, ask questions, and get to know your business, your challenges, and where you want to go.",
+                  icon: LuCommand,
+                },
+                {
+                  label: "Define",
+                  text: "Together, we map the scope, priorities, and milestones. You know what we’re building and why.",
+                  icon: LuLayers,
+                },
+                {
+                  label: "Deliver",
+                  text: "We design, build, and refine with your feedback. Progress stays visible along the way.",
+                  icon: LuCodeXml,
+                },
+                {
+                  label: "Evolve",
+                  text: "Launch is a beginning. We help you plan improvements and support your next stage of growth.",
+                  icon: LuChartNoAxesCombined,
+                },
+              ].map(({ label, text, icon: Icon }) => (
+                <article key={label}>
+                  <div className="process-icon">
+                    <Icon />
+                  </div>
+                  <h3>{label}</h3>
+                  <p>{text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="section shell faq-section" id="faq">
+          <div>
+            <p className="eyebrow">A LITTLE MORE CLARITY</p>
+            <h2>
+              Good questions.
+              <br />
+              <span>Straight answers.</span>
+            </h2>
+            <a className="text-link" href="mailto:info@solutioneers.in">
+              Ask us something else <LuPlus />
+            </a>
+          </div>
+          <div className="faq-list">
+            {faqs.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <LuPlus />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+        <section className="contact-section" id="contact">
+          <div className="shell contact-grid">
+            <div>
+              <p className="eyebrow">LET’S MAKE IT HAPPEN</p>
+              <h2>
+                Your next chapter
+                <br />
+                starts with
+                <br />
+                <em>a conversation.</em>
+              </h2>
+              <p>
+                Have an idea, a challenge, or a “what if”?
+                <br />
+                We’d love to hear it.
+              </p>
+              <a className="contact-email" href="mailto:info@solutioneers.in">
+                info@solutioneers.in
+              </a>
+              <a className="phone-link" href="tel:+917376700783">
+                +91 73767 00783
+              </a>
+              <span className="contact-note">
+                Business, design, and technology. All connected.
+              </span>
+            </div>
+            <form className="contact-form" onSubmit={submit}>
+              <h3>Tell us what you have in mind.</h3>
+              <div className="form-row">
+                <label>
+                  Your name *
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Full name"
+                    required
+                    maxLength={100}
+                  />
+                </label>
+                <label>
+                  Email address *
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    required
+                    maxLength={254}
+                  />
+                </label>
+              </div>
+              <label>
+                Company / organisation
+                <input
+                  name="company"
+                  autoComplete="organization"
+                  placeholder="Your organisation’s name"
+                  maxLength={200}
+                />
+              </label>
+              <div className="form-row">
+                <label>
+                  I’m interested in *
+                  <select name="service" required defaultValue="">
+                    <option value="" disabled>
+                      Select a service
+                    </option>
+                    <option value="other">Business registration</option>
+                    <option value="ui-ux-design">Brand & UI/UX design</option>
+                    <option value="web-development">Website development</option>
+                    <option value="mobile-app-development">
+                      Application development
+                    </option>
+                    <option value="digital-marketing">Digital marketing</option>
+                    <option value="seo-services">SEO services</option>
+                    <option value="other">ERP, CRM & custom software</option>
+                  </select>
+                </label>
+                <label>
+                  Estimated budget *
+                  <select name="budget" required defaultValue="">
+                    <option value="" disabled>
+                      Select a range
+                    </option>
+                    <option value="under-25k">Under ₹25,000</option>
+                    <option value="25k-50k">₹25,000–₹50,000</option>
+                    <option value="50k-100k">₹50,000–₹1,00,000</option>
+                    <option value="100k-300k">₹1,00,000–₹3,00,000</option>
+                    <option value="over-300k">₹3,00,000+</option>
+                    <option value="not-sure">Let’s figure it out</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                A little about your project *
+                <textarea
+                  name="message"
+                  placeholder="What are you looking to build or improve?"
+                  required
+                  rows={4}
+                  maxLength={5000}
+                />
+              </label>
+              <p className="form-note">
+                We’ll use these details to respond to your enquiry.
+              </p>
+              <button
+                className="button"
+                type="submit"
+                disabled={status === "sending"}
+              >
+                {status === "sending"
+                  ? "Sending your enquiry…"
+                  : "Start the conversation"}
+                <LuPlus />
+              </button>
+              <div aria-live="polite" role="status">
+                {status === "success" && (
+                  <p className="form-success">
+                    Thank you! Your enquiry has been received. We’ll be in
+                    touch.
+                  </p>
+                )}
+                {status === "error" && (
+                  <p className="form-error">
+                    We couldn’t send your enquiry. Your details are still here —
+                    please try again or{" "}
+                    <a href="mailto:info@solutioneers.in">email us directly</a>.
+                  </p>
+                )}
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+      <footer className="site-footer shell">
+        <div className="footer-top">
+          <div>
+            <Brand />
+            <p>
+              Ideas into businesses.
+              <br />
+              Businesses into possibilities.
+            </p>
+          </div>
+          <div>
+            <h3>Explore</h3>
+            <a href="#services">Our services</a>
+            <a href="#about">About Solutioneers</a>
+            <a href="#process">Our approach</a>
+            <a href="#faq">FAQs</a>
+          </div>
+          <div>
+            <h3>Our ecosystem</h3>
+            {products.map((p) => (
+              <a
+                key={p.name}
+                href={productHref(p)}
+                target={p.url ? "_blank" : undefined}
+                rel={p.url ? "noopener noreferrer" : undefined}
+              >
+                {p.name}
+              </a>
+            ))}
+          </div>
+          <div>
+            <h3>Let’s connect</h3>
+            <a href="mailto:info@solutioneers.in">info@solutioneers.in</a>
+            <a href="tel:+917376700783">+91 73767 00783</a>
+            <p>
+              Based in India.
+              <br />
+              Thinking beyond boundaries.
+            </p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} Solutioneers. All rights reserved.
+          </span>
+          <span>Built with purpose. By Solutioneers.</span>
+          <a href="#home">Back to top</a>
+        </div>
+      </footer>
+    </>
+  );
+}

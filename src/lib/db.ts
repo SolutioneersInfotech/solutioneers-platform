@@ -2,10 +2,6 @@ import mongoose, { type Mongoose } from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) {
-	throw new Error("Please define the MONGODB_URI environment variable inside .env.local");
-}
-
 type MongooseCache = {
 	conn: Mongoose | null;
 	promise: Promise<Mongoose> | null;
@@ -18,6 +14,7 @@ declare global {
 const cached: MongooseCache = globalThis.mongooseCache ?? (globalThis.mongooseCache = { conn: null, promise: null });
 
 export async function connectDB(): Promise<Mongoose> {
+	if (!MONGODB_URI) throw new Error("Contact database is not configured");
 	if (cached.conn) {
 		return cached.conn;
 	}

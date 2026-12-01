@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
 	} catch (error) {
 		console.error("Contact form error:", error);
 
-		const errorMessage = error instanceof Error ? error.message : "Internal server error";
+		const errorMessage = "Unable to submit your enquiry. Please try again or email info@solutioneers.in.";
 
 		return NextResponse.json(
 			{

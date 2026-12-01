@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Solutioneers website
 
-## Getting Started
+Next.js marketing website for Solutioneers, covering business registration in India, branding, marketing, web development, and custom enterprise software.
 
-First, run the development server:
+## Development
 
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Run `npm run build` for a production build and `npm start` to serve it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set these in `.env.local`, then restart development or rebuild production:
 
-## Learn More
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_BIZWAPP_URL` | Official HTTPS destination for Bizwapp |
+| `NEXT_PUBLIC_TRADEASTRA_URL` | Official HTTPS destination for TradeAstra |
+| `NEXT_PUBLIC_TELEAI_URL` | Official HTTPS destination for TeleAI |
+| `NEXT_PUBLIC_MARKETPLACE_URL` | Official HTTPS destination for Solutioneers MarketPlace |
+| `NEXT_PUBLIC_CONTACT_ENDPOINT` | Optional contact endpoint in the separate service repository; defaults to `/api/contact` |
+| `MONGODB_URI` | Required at runtime by the existing local contact API |
+| `RESEND_API_KEY` | Required for contact email notifications |
+| `ADMIN_EMAIL` | Notification recipient; existing default is `connect@solutioneers.in` |
 
-To learn more about Next.js, take a look at the following resources:
+Product URLs are deliberately not guessed. Until configured, each product offers an email enquiry link. Public environment variables are included in the browser bundle: never put credentials in them.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The optional external endpoint must accept POST JSON with `name`, `email`, `company`, `service`, `budget`, and `message`, return `{ "success": true }` on success, and allow the website origin through CORS. Existing service enum values are preserved; business registration and ERP/CRM requests use `other` with the selected service included in the message.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The website builds without service credentials. Live enquiry delivery requires database and email configuration; a successful database save does not guarantee email delivery. The form preserves input on errors and offers direct email as a fallback.
 
-## Deploy on Vercel
+## Source
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [Page composition and interactions](src/components/Platform.tsx)
+- [Responsive styles](src/app/globals.scss)
+- [Product configuration](src/lib/products.ts)
+- [Page metadata](src/app/layout.tsx)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The design takes direction from SumCircle's dark palette, prominent typography, and service-led structure while using Solutioneers-specific content. Fonts are served locally. Animations respect reduced-motion preferences. No client claims, testimonials, or product capabilities are invented.
