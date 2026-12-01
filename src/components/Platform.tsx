@@ -1,5 +1,6 @@
 ﻿"use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import Chatbot from "@/components/Chatbot";
 import {
   LuAsterisk,
   LuAudioLines,
@@ -48,19 +49,23 @@ const services = [
   {
     icon: LuLayers,
     label: "ERP, CRM & automation",
-    title: "Make the everyday work better.",
+    title: "Automate the work. Unlock growth.",
     text: "Connect your teams, customer relationships, and operations with software built around the way you work.",
     tags: ["ERP & CRM", "Integrations", "Workflow automation"],
   },
   {
     icon: LuCommand,
-    label: "Technology consulting",
-    title: "Solve what comes next.",
-    text: "Find a practical path from your current systems to your next stage of growth, with a team to build it alongside you.",
-    tags: ["Digital strategy", "Modernisation", "Ongoing support"],
+    label: "AI & automation consulting",
+    title: "Less busywork. More momentum.",
+    text: "Find where AI can make a practical difference. Explore chatbots, smarter workflows, and connected tools that give your team more time for customers.",
+    tags: ["AI strategy", "Chatbot experiences", "Smart workflows"],
   },
 ];
 const faqs = [
+  [
+    "Where should we start with AI and automation?",
+    "Start with a repetitive task or a customer experience you want to improve. We help identify a practical use case, explore integrations, and define how to measure progress before building a solution.",
+  ],
   [
     "Can you help us start a business from scratch?",
     "Yes. We can help with entity registration in India, then bring your brand, website, marketing, and business software together. We will scope each stage with you before work begins.",
@@ -92,18 +97,32 @@ function productHref(p: (typeof products)[number]) {
     `mailto:info@solutioneers.in?subject=${encodeURIComponent(`Tell me about ${p.name}`)}`
   );
 }
-export default function Platform({ onlineContactAvailable }: { onlineContactAvailable: boolean }) {
+export default function Platform({
+  onlineContactAvailable,
+}: {
+  onlineContactAvailable: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [enquiryMessage, setEnquiryMessage] = useState("");
+  const enquiryRef = useRef<HTMLTextAreaElement>(null);
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error" | "email-draft"
   >("idle");
   const [draftHref, setDraftHref] = useState("");
-  function prepareEmailDraft(form: HTMLFormElement, data: Record<string, FormDataEntryValue>) {
-    const service = (form.elements.namedItem("service") as HTMLSelectElement).selectedOptions[0].text;
-    const budget = (form.elements.namedItem("budget") as HTMLSelectElement).selectedOptions[0].text;
+  const [submitError, setSubmitError] = useState("");
+  function prepareEmailDraft(
+    form: HTMLFormElement,
+    data: Record<string, FormDataEntryValue>,
+  ) {
+    const service = (form.elements.namedItem("service") as HTMLSelectElement)
+      .selectedOptions[0].text;
+    const budget = (form.elements.namedItem("budget") as HTMLSelectElement)
+      .selectedOptions[0].text;
     const subject = `Solutioneers enquiry: ${service}`;
     const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || "Not provided"}\nService: ${service}\nBudget: ${budget}\n\n${data.message}`;
-    setDraftHref(`mailto:info@solutioneers.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+    setDraftHref(
+      `mailto:info@solutioneers.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    );
     setStatus("email-draft");
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -120,6 +139,7 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
     if (data.service === "other")
       data.message = `Service: ${serviceSelect.selectedOptions[0].text}\n\n${data.message}`;
     setStatus("sending");
+    setSubmitError("");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -137,9 +157,20 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
         prepareEmailDraft(form, data);
         return;
       }
-      if (!response.ok || !result.success) throw new Error("Submission failed");
+      if (!response.ok || !result.success) {
+        if (
+          result.code === "EMAIL_DOMAIN_NOT_VERIFIED" ||
+          result.code === "EMAIL_DELIVERY_FAILED"
+        ) {
+          setSubmitError(
+            "Email delivery is temporarily unavailable. Your enquiry has not been sent.",
+          );
+        }
+        throw new Error("Submission failed");
+      }
       setStatus("success");
       form.reset();
+      setEnquiryMessage("");
     } catch {
       setStatus("error");
     } finally {
@@ -184,19 +215,20 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
           <div>
             <p className="eyebrow">
               <span />
-              YOUR AMBITION. OUR ENGINEERING.
+              YOUR GROWTH. OUR ENGINEERING.
             </p>
             <h1>
-              Big ideas.
+              Grow revenue.
               <br />
-              Real businesses.
+              Work smarter.
               <br />
-              <em>Digital possibilities.</em>
+              <em>Build with AI.</em>
             </h1>
             <p className="hero-description">
-              From your first registration to your next big transformation. We
-              bring business, design, and technology together to move you
-              forward.
+              We help companies grow revenue with better digital experiences,
+              connected software, and practical AI. From your first registration
+              to your next transformation, let’s build a business that works
+              smarter.
             </p>
             <div className="hero-actions">
               <a className="button" href="#contact">
@@ -207,8 +239,8 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
               </a>
             </div>
             <div className="hero-note">
-              <i />
-              Rooted in India. Built for what’s next.
+              <LuChartNoAxesCombined aria-hidden="true" />
+              AI-powered possibilities. Automation that moves you forward.
             </div>
           </div>
           <div
@@ -240,14 +272,14 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
             <div className="floating-label technology">
               <LuCodeXml />
               <span>
-                Build better<small>Technology that fits</small>
+                Work smarter<small>AI & automation</small>
               </span>
               <LuCheck />
             </div>
             <div className="floating-label growth">
               <LuChartNoAxesCombined />
               <span>
-                Go further<small>Growth, connected.</small>
+                Grow revenue<small>Growth, connected.</small>
               </span>
             </div>
             <div className="art-caption">ONE PARTNER. EVERY STAGE.</div>
@@ -556,6 +588,7 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
                     <option value="digital-marketing">Digital marketing</option>
                     <option value="seo-services">SEO services</option>
                     <option value="other">ERP, CRM & custom software</option>
+                    <option value="other">AI & automation</option>
                   </select>
                 </label>
                 <label>
@@ -576,7 +609,10 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
               <label>
                 A little about your project *
                 <textarea
+                  ref={enquiryRef}
                   name="message"
+                  value={enquiryMessage}
+                  onChange={(event) => setEnquiryMessage(event.target.value)}
                   placeholder="What are you looking to build or improve?"
                   required
                   rows={4}
@@ -609,15 +645,16 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
                 )}
                 {status === "error" && (
                   <p className="form-error">
-                    We couldn’t send your enquiry. Your details are still here —
-                    please try again or{" "}
+                    {submitError || "We couldn’t send your enquiry."} Your
+                    details are still here — please try again or{" "}
                     <a href="mailto:info@solutioneers.in">email us directly</a>.
                   </p>
                 )}
                 {status === "email-draft" && (
                   <p className="form-draft">
-                    Your details are ready. <a href={draftHref}>Open the prefilled email</a>
-                    {" "}and send it from your email app. This form has not sent it for you.
+                    Your details are ready.{" "}
+                    <a href={draftHref}>Open the prefilled email</a> and send it
+                    from your email app. This form has not sent it for you.
                   </p>
                 )}
               </div>
@@ -660,9 +697,9 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
             <a href="mailto:info@solutioneers.in">info@solutioneers.in</a>
             <a href="tel:+917376700783">+91 73767 00783</a>
             <p>
-              Based in India.
+              We help companies grow revenue.
               <br />
-              Thinking beyond boundaries.
+              AI. Automation. Real progress.
             </p>
           </div>
         </div>
@@ -674,6 +711,23 @@ export default function Platform({ onlineContactAvailable }: { onlineContactAvai
           <a href="#home">Back to top</a>
         </div>
       </footer>
+      <Chatbot
+        onEnquire={(message) => {
+          setEnquiryMessage((previous) =>
+            previous ? `${previous}\n\n${message}`.slice(0, 5000) : message,
+          );
+          setStatus("idle");
+          document
+            .getElementById("contact")
+            ?.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "instant"
+                : "smooth",
+            });
+          enquiryRef.current?.focus({ preventScroll: true });
+        }}
+      />
     </>
   );
 }

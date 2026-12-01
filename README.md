@@ -15,16 +15,21 @@ Open http://localhost:3000. Run `npm run build` for a production build and `npm 
 
 Set these in `.env.local`, then restart development or rebuild production:
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_BIZWAPP_URL` | Official HTTPS destination for Bizwapp |
-| `NEXT_PUBLIC_TRADEASTRA_URL` | Official HTTPS destination for TradeAstra |
-| `NEXT_PUBLIC_TELEAI_URL` | Official HTTPS destination for TeleAI |
-| `NEXT_PUBLIC_MARKETPLACE_URL` | Official HTTPS destination for Solutioneers MarketPlace |
-| `NEXT_PUBLIC_CONTACT_ENDPOINT` | Optional contact endpoint in the separate service repository; defaults to `/api/contact` |
-| `MONGODB_URI` | Optional: stores enquiries in MongoDB |
-| `RESEND_API_KEY` | Optional: sends enquiries to the notification recipient through Resend |
-| `ADMIN_EMAIL` | Notification recipient; existing default is `connect@solutioneers.in` |
+| Variable                       | Purpose                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_BIZWAPP_URL`      | Official HTTPS destination for Bizwapp                                                              |
+| `NEXT_PUBLIC_TRADEASTRA_URL`   | Official HTTPS destination for TradeAstra                                                           |
+| `NEXT_PUBLIC_TELEAI_URL`       | Official HTTPS destination for TeleAI                                                               |
+| `NEXT_PUBLIC_MARKETPLACE_URL`  | Official HTTPS destination for Solutioneers MarketPlace                                             |
+| `NEXT_PUBLIC_CONTACT_ENDPOINT` | Optional contact endpoint in the separate service repository; defaults to `/api/contact`            |
+| `MONGODB_URI`                  | Optional: stores enquiries in MongoDB                                                               |
+| `RESEND_API_KEY`               | Optional: sends enquiries to the notification recipient through Resend                              |
+| `RESEND_FROM_EMAIL`            | Optional: sender on a verified Resend domain; defaults to `Solutioneers <no-reply@solutioneers.in>` |
+| `ADMIN_EMAIL`                  | Notification recipient; existing default is `connect@solutioneers.in`                               |
+
+Resend requires the sender domain to be added and DNS-verified in the account owning the API key. An unverified domain returns `EMAIL_DOMAIN_NOT_VERIFIED` (HTTP 503) from the contact endpoint; the form preserves visitor input and offers direct email.
+
+The website chatbot is a local automated service guide with suggested topics, typed questions, and a handoff to the enquiry form. It uses curated service answers, not an external AI model. Conversations stay in tab memory until reset or reload; handoff copies the latest questions into the form for review before submission.
 
 Product URLs are deliberately not guessed. Until configured, each product offers an email enquiry link. Public environment variables are included in the browser bundle: never put credentials in them.
 
