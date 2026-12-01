@@ -4,7 +4,8 @@ import Link from "next/link";
 import Chatbot from "@/components/Chatbot";
 import SiteHeader from "@/components/SiteHeader";
 import ScrollEffects from "@/components/ScrollEffects";
-import { industries, serviceGroups } from "@/lib/offerings";
+import { serviceGroups } from "@/lib/offerings";
+import IndustryCarousel from "@/components/IndustryCarousel";
 import {
   LuAsterisk,
   LuAudioLines,
@@ -523,25 +524,7 @@ export default function Platform({
                 possibilities for your industry.
               </p>
             </div>
-            <div className="industry-grid">
-              {industries.map((industry, index) => (
-                <a
-                  className="industry-card"
-                  href={`/industries/${industry.slug}`}
-                  key={industry.slug}
-                >
-                  <span className="industry-number">
-                    {String(index + 1).padStart(2, "0")} /
-                  </span>
-                  <h3>
-                    {industry.title}
-                    <LuPlus />
-                  </h3>
-                  <p>{industry.description}</p>
-                  <span className="industry-cta">Explore possibilities ↗</span>
-                </a>
-              ))}
-            </div>
+            <IndustryCarousel />
           </div>
         </section>
         <section className="section shell" id="insights">

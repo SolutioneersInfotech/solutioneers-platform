@@ -14,7 +14,7 @@ export default function ScrollEffects() {
       { threshold: 0.08 },
     );
     const elements = document.querySelectorAll(
-      ".service-card, .industry-card, .article-card, .section-heading, .process-grid article",
+      ".service-card, .article-card, .section-heading, .process-grid article",
     );
     elements.forEach((el) => {
       el.classList.add("reveal-ready");
