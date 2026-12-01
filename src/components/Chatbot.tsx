@@ -169,7 +169,7 @@ export default function Chatbot({
         aria-haspopup="dialog"
       >
         <LuMessageCircle aria-hidden="true" />
-        <span>Let’s talk growth</span>
+        {/* <span>Let’s talk growth</span> */}
       </button>
     </div>
   );
