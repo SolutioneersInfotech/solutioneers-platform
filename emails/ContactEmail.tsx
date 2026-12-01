@@ -82,7 +82,7 @@ export const ContactEmail = ({
 
           <Section style={footerSection}>
             <Text style={footerText}>
-              © 2026 Solutioneers. All rights reserved.
+              © 2024 Solutioneers. All rights reserved.
             </Text>
             <Text style={footerText}>
               <Link href="https://solutioneers.in">Visit our website</Link>

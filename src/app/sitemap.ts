@@ -1,0 +1,23 @@
+import type { MetadataRoute } from "next";
+import { articles } from "@/lib/articles";
+import { serviceGroups, industries } from "@/lib/offerings";
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = "https://solutioneers.in";
+  return [
+    { url: base, priority: 1 },
+    { url: `${base}/articles`, priority: 0.8 },
+    ...articles.map((a) => ({
+      url: `${base}/articles/${a.slug}`,
+      lastModified: new Date(a.publishedAt),
+      priority: 0.7,
+    })),
+    ...serviceGroups.map((s) => ({
+      url: `${base}/services/${s.slug}`,
+      priority: 0.8,
+    })),
+    ...industries.map((i) => ({
+      url: `${base}/industries/${i.slug}`,
+      priority: 0.6,
+    })),
+  ];
+}

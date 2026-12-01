@@ -1,0 +1,119 @@
+[
+  {
+    "slug": "choose-your-first-automation",
+    "title": "How to choose your first business automation",
+    "description": "A practical way to identify repetitive work, set a baseline, and scope an automation your team can maintain.",
+    "category": "AI & automation",
+    "published": true,
+    "publishedAt": "2026-12-01",
+    "author": "Solutioneers",
+    "sections": [
+      {
+        "heading": "Start with a workflow, not a tool",
+        "paragraphs": [
+          "Before choosing software, follow one task from beginning to end. A lead arriving from your website might pass through an inbox, a spreadsheet, and several conversations before anyone responds. Write down who handles it, what information they need, and where work waits.",
+          "Ask the people doing the work where mistakes happen. A task that looks repetitive from the outside may include judgement that should remain with a person. Separate predictable steps from decisions that need context."
+        ]
+      },
+      {
+        "heading": "Choose a small, measurable starting point",
+        "paragraphs": [
+          "Look for a workflow that happens often, uses reasonably consistent information, and has a clear owner. Lead assignment, appointment reminders, and routine internal notifications can be useful candidates. Avoid making your first project depend on replacing every system.",
+          "Record the current volume, time spent, and common exceptions. Choose a measure that reflects the business goal: response time, manual re-entry, or the number of items waiting for review. Agree on what a worthwhile improvement would look like before implementation."
+        ]
+      },
+      {
+        "heading": "Decide where AI actually helps",
+        "paragraphs": [
+          "Rules are often enough when inputs and decisions are predictable. AI may be useful when the task involves unstructured text, such as sorting enquiries or drafting a response. Its output still needs evaluation against examples from your actual workflow.",
+          "Define what happens when information is missing or a result is uncertain. Give staff a way to review, correct, and override the system. Consider which data each tool needs and avoid sending unnecessary customer information."
+        ]
+      },
+      {
+        "heading": "Pilot, review, then expand",
+        "paragraphs": [
+          "Run a limited pilot with a named owner and a straightforward fallback. Review exceptions alongside your baseline measure; a faster workflow is not an improvement if it creates more correction work.",
+          "Document the process, the systems involved, and who maintains each connection. Once the pilot is reliable, choose the next step based on evidence from the team rather than adding automation for its own sake."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "crm-or-spreadsheet",
+    "title": "When your business needs more than a spreadsheet",
+    "description": "Recognise the operational signs that it is time to consider a CRM, and plan the transition without losing useful working practices.",
+    "category": "ERP & CRM",
+    "published": true,
+    "publishedAt": "2026-12-01",
+    "author": "Solutioneers",
+    "sections": [
+      {
+        "heading": "Look for friction, not a company-size threshold",
+        "paragraphs": [
+          "Spreadsheets are flexible and can be a sensible starting point. The problem is rarely the spreadsheet itself. It is the growing coordination required when several people update different copies, follow-ups rely on memory, and nobody can explain which record is current.",
+          "List the issues your team experiences each week. Examples include duplicate enquiries, missing ownership, inconsistent pipeline stages, and customer details scattered across inboxes. These are requirements for a better process, not simply reasons to buy another tool."
+        ]
+      },
+      {
+        "heading": "Define the shared customer journey",
+        "paragraphs": [
+          "Agree on the stages from enquiry to qualification, proposal, delivery, and follow-up. For each stage, identify the owner, required information, next action, and any handover. Keep the initial process small enough for the team to use consistently.",
+          "Decide which fields are essential and which are merely useful. Too many mandatory fields can encourage incomplete or invented entries. A CRM works best when its structure helps people do their jobs."
+        ]
+      },
+      {
+        "heading": "Evaluate configuration before custom development",
+        "paragraphs": [
+          "Compare your requirements with existing CRM capabilities before commissioning custom software. A configurable product may cover the common parts of the workflow. Custom development becomes worth discussing where your processes, integrations, or access requirements genuinely differ.",
+          "Consider the full operating effort: migration, training, integration maintenance, reporting, and support. Request a demonstration using a realistic scenario from your business rather than judging only the feature list."
+        ]
+      },
+      {
+        "heading": "Migrate deliberately",
+        "paragraphs": [
+          "Clean duplicate records, agree on field mappings, and decide which historical data is useful. Keep an original backup and validate a small import before transferring everything. Test that the right people can access the right information.",
+          "Introduce the system with a clear owner and a review period. Track adoption, outstanding follow-ups, and data quality. Let those observations guide improvements instead of expanding the configuration immediately."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "website-that-supports-revenue",
+    "title": "Plan a website that supports your sales process",
+    "description": "Connect website content, enquiry handling, and measurement so your next redesign addresses business goals.",
+    "category": "Digital growth",
+    "published": true,
+    "publishedAt": "2026-12-01",
+    "author": "Solutioneers",
+    "sections": [
+      {
+        "heading": "Give every page a clear job",
+        "paragraphs": [
+          "A website redesign starts with understanding what visitors need to decide. Someone comparing providers needs a clear explanation of your services. Someone ready to enquire needs a straightforward way to contact you. Map those needs before deciding how many pages to build.",
+          "Use specific language about the problems you address and the process you follow. Avoid promises your team cannot substantiate. Useful explanations make it easier for visitors to recognise whether your business fits their needs."
+        ]
+      },
+      {
+        "heading": "Make the mobile journey work",
+        "paragraphs": [
+          "Review the site on a small screen from the first heading to the final form. Navigation should work by touch, content should fit without horizontal scrolling, and labels should remain readable when the keyboard opens.",
+          "Keep enquiry forms focused on the information needed for a useful response. Explain what happens after submission and distinguish a confirmed success from a connection problem. A polished page loses value if a visitor cannot complete the next step."
+        ]
+      },
+      {
+        "heading": "Connect enquiries to a real process",
+        "paragraphs": [
+          "Decide who receives an enquiry, how it is assigned, and how the team records the next action. Where appropriate, connect your website to a CRM or a simple shared workflow. Technology should support ownership rather than conceal a missing process.",
+          "Test the entire path, including an invalid submission, a delayed response, and a service outage. A notification being accepted by an email provider and a customer seeing a confirmation are separate events; both deserve attention."
+        ]
+      },
+      {
+        "heading": "Publish useful knowledge and measure outcomes",
+        "paragraphs": [
+          "Articles should answer real questions from prospects and customers. Give each article a descriptive title, a clear summary, and links to relevant services. Review older content when your offering or advice changes.",
+          "Select a few measures connected to your goals, such as qualified enquiries or completed contact journeys. Search visibility takes time and depends on many factors. Publishing useful content and maintaining a technically accessible site creates a stronger foundation, but does not guarantee rankings or revenue."
+        ]
+      }
+    ]
+  }
+]

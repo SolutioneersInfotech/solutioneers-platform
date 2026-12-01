@@ -37,7 +37,25 @@ The optional external endpoint must accept POST JSON with `name`, `email`, `comp
 
 The website builds without service credentials. Online enquiry delivery requires at least one configured channel: MongoDB storage or Resend email delivery. When neither is configured, the form says so up front and prepares an email draft instead of making an unsuccessful API request. The visitor must send that draft from their email app. When both channels are configured, one can succeed if the other fails; a successful email is never treated as a failed submission because database storage failed. The form preserves input on errors.
 
-## Source
+## Publishing articles
+
+Edit [src/content/articles.json](src/content/articles.json) to add or update an article. Each entry needs a unique lowercase, hyphenated `slug`, `title`, `description`, `category`, `author`, an ISO `publishedAt` date (`YYYY-MM-DD`), and `sections` containing a `heading` and an array of plain-text `paragraphs`.
+
+Set `published: false` while drafting. Set it to `true` when ready, run `npm run build`, and deploy. Published entries appear on the homepage, article index, individual article URLs, and sitemap. Drafts are excluded from all of those and return 404 at their article URL. Review the starter articles before publishing under your brand.
+
+This is a repository-based publishing workflow, not a browser CMS. Content is rendered as plain text (no arbitrary HTML). Each published article includes a canonical URL, description, Open Graph article metadata, and Article structured data. The public domain is `https://solutioneers.in`; update the metadata and sitemap if it changes.
+
+Service and industry navigation and detail pages are driven by [src/lib/offerings.ts](src/lib/offerings.ts). Menus support desktop click/keyboard interaction and expandable navigation on phones.
+
+## Enquiry delivery
+
+The contact endpoint responds after Resend accepts the main notification. Confirmation email and optional MongoDB archival run through Next.js `after()`, so a slow secondary operation does not hold up a confirmed submission. Database-only delivery still waits for a successful save. The browser allows 65 seconds (the endpoint duration is 60 seconds) and describes network timeouts as unconfirmed delivery rather than asserting the enquiry was lost.
+
+Identical retries in the same page reuse a submission ID for Resend idempotency. This is not permanent deduplication: reloading the page starts a new submission, and provider idempotency retention applies. External contact services should accept or ignore the additional `submissionId` field.
+
+Run `node --test tests/contact.test.cjs` for isolated delivery regression checks; these do not send real email. Redeploy the website to apply these changes to production.
+
+## Main files
 
 - [Page composition and interactions](src/components/Platform.tsx)
 - [Responsive styles](src/app/globals.scss)

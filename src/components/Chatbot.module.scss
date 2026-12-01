@@ -1,10 +1,12 @@
 .widget {
+  pointer-events: none;
   position: fixed;
   right: 24px;
   bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 40;
 }
 .launcher {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -23,6 +25,7 @@
   height: 21px;
 }
 .panel {
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   width: 390px;
@@ -36,6 +39,7 @@
   box-shadow: 0 20px 70px #0007;
 }
 .header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -140,9 +144,34 @@
   font-size: 12px;
 }
 .composer {
+  flex-shrink: 0;
   display: flex;
   gap: 8px;
   margin: 0 14px;
+}
+@media (max-height: 600px) {
+  .panel {
+    height: calc(100dvh - 90px);
+    max-height: calc(100dvh - 90px);
+  }
+  .header {
+    padding: 10px 14px;
+  }
+  .messages {
+    min-height: 40px;
+    padding: 12px;
+  }
+  .topics,
+  .note {
+    display: none;
+  }
+  .actions {
+    flex-shrink: 0;
+    padding-bottom: 8px;
+  }
+  .composer {
+    margin-bottom: 12px;
+  }
 }
 .composer input {
   margin: 0;

@@ -1,6 +1,10 @@
 ﻿"use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import Chatbot from "@/components/Chatbot";
+import SiteHeader from "@/components/SiteHeader";
+import ScrollEffects from "@/components/ScrollEffects";
+import { industries, serviceGroups } from "@/lib/offerings";
 import {
   LuAsterisk,
   LuAudioLines,
@@ -11,10 +15,8 @@ import {
   LuCodeXml,
   LuCommand,
   LuLayers,
-  LuMenu,
   LuPalette,
   LuPlus,
-  LuX,
 } from "react-icons/lu";
 import { products } from "@/lib/products";
 const services = [
@@ -99,12 +101,14 @@ function productHref(p: (typeof products)[number]) {
 }
 export default function Platform({
   onlineContactAvailable,
+  articlePreview,
 }: {
   onlineContactAvailable: boolean;
+  articlePreview: ReactNode;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [enquiryMessage, setEnquiryMessage] = useState("");
   const enquiryRef = useRef<HTMLTextAreaElement>(null);
+  const submissionRef = useRef<{ payload: string; id: string } | null>(null);
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error" | "email-draft"
   >("idle");
@@ -127,6 +131,7 @@ export default function Platform({
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "sending") return;
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     if (!onlineContactAvailable) {
@@ -141,14 +146,21 @@ export default function Platform({
     setStatus("sending");
     setSubmitError("");
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 65000);
+    const payload = JSON.stringify(data);
+    if (submissionRef.current?.payload !== payload) {
+      submissionRef.current = { payload, id: crypto.randomUUID() };
+    }
     try {
       const response = await fetch(
         process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "/api/contact",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
+          body: JSON.stringify({
+            ...data,
+            submissionId: submissionRef.current.id,
+          }),
           signal: controller.signal,
         },
       );
@@ -171,7 +183,16 @@ export default function Platform({
       setStatus("success");
       form.reset();
       setEnquiryMessage("");
-    } catch {
+      submissionRef.current = null;
+    } catch (error) {
+      if (
+        error instanceof TypeError ||
+        (error instanceof Error && error.name === "AbortError")
+      ) {
+        setSubmitError(
+          "We couldn’t confirm delivery. Your enquiry may already have reached us. Check for a confirmation email before retrying.",
+        );
+      }
       setStatus("error");
     } finally {
       clearTimeout(timeout);
@@ -182,34 +203,8 @@ export default function Platform({
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="site-header">
-        <div className="shell nav-shell">
-          <Brand />
-          <button
-            className="menu-toggle"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            aria-controls="navigation"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <LuX /> : <LuMenu />}
-          </button>
-          <nav
-            id="navigation"
-            className={menuOpen ? "open" : ""}
-            aria-label="Main navigation"
-            onClick={() => setMenuOpen(false)}
-          >
-            <a href="#services">What we do</a>
-            <a href="#about">Who we are</a>
-            <a href="#products">Our products</a>
-            <a href="#process">Our approach</a>
-            <a className="button small" href="#contact">
-              Let’s talk <span className="button-dot" />
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
+      <ScrollEffects />
       <main id="main">
         <section className="hero shell" id="home">
           <div>
@@ -317,7 +312,7 @@ export default function Platform({
             </p>
           </div>
           <div className="services-grid">
-            {services.map(({ icon: Icon, ...s }) => (
+            {services.map(({ icon: Icon, ...s }, index) => (
               <article className="service-card" key={s.label}>
                 <div className="service-top">
                   <Icon />
@@ -332,8 +327,8 @@ export default function Platform({
                 </div>
                 <a
                   className="service-cta"
-                  href="#contact"
-                  aria-label={`Discuss ${s.label}`}
+                  href={`/services/${serviceGroups[[0, 1, 2, 1, 4, 3][index]].slug}`}
+                  aria-label={`Explore ${s.label}`}
                 >
                   Let’s explore <LuPlus />
                 </a>
@@ -511,6 +506,59 @@ export default function Platform({
               </details>
             ))}
           </div>
+        </section>
+        <section className="section industries-section" id="industries">
+          <div className="shell">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">YOUR WORLD. OUR NEXT CHALLENGE.</p>
+                <h2>
+                  Different industries.
+                  <br />
+                  <em>Shared ambition.</em>
+                </h2>
+              </div>
+              <p>
+                Technology starts with understanding your business. Explore the
+                possibilities for your industry.
+              </p>
+            </div>
+            <div className="industry-grid">
+              {industries.map((industry, index) => (
+                <a
+                  className="industry-card"
+                  href={`/industries/${industry.slug}`}
+                  key={industry.slug}
+                >
+                  <span className="industry-number">
+                    {String(index + 1).padStart(2, "0")} /
+                  </span>
+                  <h3>
+                    {industry.title}
+                    <LuPlus />
+                  </h3>
+                  <p>{industry.description}</p>
+                  <span className="industry-cta">Explore possibilities ↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="section shell" id="insights">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">THE SOLUTIONEERS JOURNAL</p>
+              <h2>
+                Ideas for your
+                <br />
+                <em>next move.</em>
+              </h2>
+            </div>
+            <Link className="text-link" href="/articles">
+              Explore all articles <LuPlus />
+            </Link>
+          </div>
+          {articlePreview}
         </section>
         <section className="contact-section" id="contact">
           <div className="shell contact-grid">
@@ -717,14 +765,12 @@ export default function Platform({
             previous ? `${previous}\n\n${message}`.slice(0, 5000) : message,
           );
           setStatus("idle");
-          document
-            .getElementById("contact")
-            ?.scrollIntoView({
-              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-                .matches
-                ? "instant"
-                : "smooth",
-            });
+          document.getElementById("contact")?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "instant"
+              : "smooth",
+          });
           enquiryRef.current?.focus({ preventScroll: true });
         }}
       />

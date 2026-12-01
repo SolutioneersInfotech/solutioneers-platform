@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { render } from "@react-email/components";
+import { after } from "next/server";
 import ContactEmail from "@/../emails/ContactEmail";
 export class ContactDeliveryError extends Error {
   constructor(
@@ -20,6 +21,7 @@ interface SendContactEmailProps {
   service: string;
   budget: string;
   message: string;
+  submissionId?: string;
 }
 
 export async function sendContactEmail({
@@ -29,6 +31,7 @@ export async function sendContactEmail({
   service,
   budget,
   message,
+  submissionId,
 }: SendContactEmailProps) {
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
@@ -36,22 +39,25 @@ export async function sendContactEmail({
       process.env.RESEND_FROM_EMAIL ||
       "Solutioneers <no-reply@solutioneers.in>";
     // Send email to admin
-    const adminResponse = await resend.emails.send({
-      from,
-      replyTo: email,
-      to: process.env.ADMIN_EMAIL || "connect@solutioneers.in",
-      subject: `New Contact Form Submission from ${name}`,
-      html: await render(
-        ContactEmail({
-          name,
-          email,
-          company,
-          service,
-          budget,
-          message,
-        }),
-      ),
-    });
+    const adminResponse = await resend.emails.send(
+      {
+        from,
+        replyTo: email,
+        to: process.env.ADMIN_EMAIL || "connect@solutioneers.in",
+        subject: `New Contact Form Submission from ${name}`,
+        html: await render(
+          ContactEmail({
+            name,
+            email,
+            company,
+            service,
+            budget,
+            message,
+          }),
+        ),
+      },
+      submissionId ? { idempotencyKey: `enquiry/${submissionId}` } : undefined,
+    );
     if (adminResponse.error) {
       console.error("Error sending email to admin:", adminResponse.error);
       throw new ContactDeliveryError(
@@ -60,37 +66,33 @@ export async function sendContactEmail({
           : "EMAIL_DELIVERY_FAILED",
       );
     }
-    // Send confirmation email to user
-    try {
-      const userResponse = await resend.emails.send({
-        from,
-        to: email,
-        subject: "We received your message - Solutioneers",
-        html: `
-        <h2>Thank you, ${name}!</h2>
-        <p>We have received your enquiry and will get back to you shortly.</p>
-        <p>Our team will review your requirements and contact you within 24-48 hours.</p>
-        <hr />
-        <p><strong>Your submission details:</strong></p>
-        <ul>
-          <li><strong>Service:</strong> ${service.replace("-", " ").toUpperCase()}</li>
-          <li><strong>Budget Range:</strong> ${budget}</li>
-        </ul>
-        <p>Best regards,<br />The Solutioneers Team</p>
-      `,
-      });
-      if (userResponse.error) {
+    // The enquiry is accepted. Confirmation must not delay the HTTP response.
+    after(async () => {
+      try {
+        const userResponse = await resend.emails.send(
+          {
+            from,
+            to: email,
+            subject: "We received your message - Solutioneers",
+            text: `Thank you, ${name}!\n\nWe have received your enquiry and will get back to you shortly.\n\nService: ${service}\nBudget: ${budget}\n\nBest regards,\nThe Solutioneers Team`,
+          },
+          submissionId
+            ? { idempotencyKey: `enquiry-confirmation/${submissionId}` }
+            : undefined,
+        );
+        if (userResponse.error) {
+          console.error(
+            "Error sending confirmation email to user:",
+            userResponse.error,
+          );
+        }
+      } catch (error) {
         console.error(
-          "Error sending confirmation email to user:",
-          userResponse.error,
+          "Confirmation email failed after contact notification was delivered:",
+          error,
         );
       }
-    } catch (error) {
-      console.error(
-        "Confirmation email failed after contact notification was delivered:",
-        error,
-      );
-    }
+    });
     return {
       success: true,
     };

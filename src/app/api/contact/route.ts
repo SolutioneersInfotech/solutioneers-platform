@@ -1,12 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Contact } from "@/lib/models/Contact";
 import { ContactDeliveryError, sendContactEmail } from "@/lib/email";
+export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { name, email, company, service, budget, message } = body;
+    const submissionId =
+      typeof body.submissionId === "string" &&
+      /^[a-f0-9-]{36}$/i.test(body.submissionId)
+        ? body.submissionId
+        : undefined;
 
     // Validation
     if (!name || !email || !service || !budget || !message) {
@@ -41,6 +47,7 @@ export async function POST(request: NextRequest) {
           service,
           budget,
           message,
+          submissionId,
         });
         emailDelivered = true;
       } catch (error) {
@@ -52,7 +59,7 @@ export async function POST(request: NextRequest) {
       }
     }
     let contactId: string | undefined;
-    if (process.env.MONGODB_URI) {
+    const saveContact = async () => {
       try {
         await connectDB();
         const contact = await Contact.create({
@@ -68,6 +75,11 @@ export async function POST(request: NextRequest) {
         if (!emailDelivered) throw error;
         console.error("Contact was emailed but could not be saved:", error);
       }
+    };
+    if (process.env.MONGODB_URI) {
+      // Once the notification is accepted, database work is supplementary.
+      if (emailDelivered) after(saveContact);
+      else await saveContact();
     }
 
     return NextResponse.json(
