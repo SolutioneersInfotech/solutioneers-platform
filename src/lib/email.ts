@@ -1,7 +1,5 @@
 import { Resend } from "resend";
 import ContactEmail from "@/../emails/ContactEmail";
-
-
 interface SendContactEmailProps {
 	name: string;
 	email: string;
@@ -30,9 +28,11 @@ export async function sendContactEmail({ name, email, company, service, budget, 
 		});
 		if (adminResponse.error) {
 			console.error("Error sending email to admin:", adminResponse.error);
+			throw new Error("Contact notification was not delivered");
 		}
 		// Send confirmation email to user
-		const userResponse = await resend.emails.send({
+		try {
+			const userResponse = await resend.emails.send({
 			from: "NO-REPLY <no-reply@solutioneers.in>",
 			to: email,
 			subject: "We received your message - Solutioneers",
@@ -48,9 +48,12 @@ export async function sendContactEmail({ name, email, company, service, budget, 
         </ul>
         <p>Best regards,<br />The Solutioneers Team</p>
       `,
-		});
-		if (userResponse.error) {
-			console.error("Error sending confirmation email to user:", userResponse.error);
+			});
+			if (userResponse.error) {
+				console.error("Error sending confirmation email to user:", userResponse.error);
+			}
+		} catch (error) {
+			console.error("Confirmation email failed after contact notification was delivered:", error);
 		}
 		return {
 			success: true,

@@ -775,7 +775,8 @@ textarea::placeholder {
   justify-content: space-between;
 }
 .form-success,
-.form-error {
+.form-error,
+.form-draft {
   font-size: 14px;
   margin-top: 18px;
 }
@@ -786,6 +787,12 @@ textarea::placeholder {
   color: #ffbcb0;
 }
 .form-error a {
+  text-decoration: underline;
+}
+.form-draft {
+  color: var(--lime);
+}
+.form-draft a {
   text-decoration: underline;
 }
 .site-footer {

@@ -5,8 +5,6 @@ import { sendContactEmail } from "@/lib/email";
 
 export async function POST(request: NextRequest) {
 	try {
-		await connectDB();
-
 		const body = await request.json();
 		const { name, email, company, service, budget, message } = body;
 
@@ -20,36 +18,47 @@ export async function POST(request: NextRequest) {
 				{ status: 400 },
 			);
 		}
+		if (!process.env.MONGODB_URI && !process.env.RESEND_API_KEY) {
+			return NextResponse.json(
+				{
+					success: false,
+					code: "CONTACT_NOT_CONFIGURED",
+					error: "Online enquiries are not configured on this server.",
+				},
+				{ status: 503 },
+			);
+		}
 
-		// Create contact document in database
-		const contact = await Contact.create({
-			name,
-			email,
-			company,
-			service,
-			budget,
-			message,
-		});
-
-		// Send emails
-		const emailResult = await sendContactEmail({
-			name,
-			email,
-			company,
-			service,
-			budget,
-			message,
-		});
+		// Email delivery and database storage are independent. A database failure
+		// must not turn an already delivered email into a failed submission.
+		let emailDelivered = false;
+		if (process.env.RESEND_API_KEY) {
+			try {
+				await sendContactEmail({ name, email, company, service, budget, message });
+				emailDelivered = true;
+			} catch (error) {
+				if (!process.env.MONGODB_URI) throw error;
+				console.error("Contact email failed; attempting database storage:", error);
+			}
+		}
+		let contactId: string | undefined;
+		if (process.env.MONGODB_URI) {
+			try {
+				await connectDB();
+				const contact = await Contact.create({ name, email, company, service, budget, message });
+				contactId = String(contact._id);
+			} catch (error) {
+				if (!emailDelivered) throw error;
+				console.error("Contact was emailed but could not be saved:", error);
+			}
+		}
 
 		return NextResponse.json(
 			{
 				success: true,
 				message: "Form submitted successfully",
-				contactId: contact._id,
-				emailIds: {
-					admin: emailResult.success,
-					user: emailResult.success,
-				},
+				contactId,
+				delivery: emailDelivered ? "email" : "database",
 			},
 			{ status: 201 },
 		);

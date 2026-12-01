@@ -92,15 +92,28 @@ function productHref(p: (typeof products)[number]) {
     `mailto:info@solutioneers.in?subject=${encodeURIComponent(`Tell me about ${p.name}`)}`
   );
 }
-export default function Platform() {
+export default function Platform({ onlineContactAvailable }: { onlineContactAvailable: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [status, setStatus] = useState<
-    "idle" | "sending" | "success" | "error"
+    "idle" | "sending" | "success" | "error" | "email-draft"
   >("idle");
+  const [draftHref, setDraftHref] = useState("");
+  function prepareEmailDraft(form: HTMLFormElement, data: Record<string, FormDataEntryValue>) {
+    const service = (form.elements.namedItem("service") as HTMLSelectElement).selectedOptions[0].text;
+    const budget = (form.elements.namedItem("budget") as HTMLSelectElement).selectedOptions[0].text;
+    const subject = `Solutioneers enquiry: ${service}`;
+    const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || "Not provided"}\nService: ${service}\nBudget: ${budget}\n\n${data.message}`;
+    setDraftHref(`mailto:info@solutioneers.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+    setStatus("email-draft");
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
+    if (!onlineContactAvailable) {
+      prepareEmailDraft(form, data);
+      return;
+    }
     const serviceSelect = form.elements.namedItem(
       "service",
     ) as HTMLSelectElement;
@@ -120,6 +133,10 @@ export default function Platform() {
         },
       );
       const result = await response.json();
+      if (result.code === "CONTACT_NOT_CONFIGURED") {
+        prepareEmailDraft(form, data);
+        return;
+      }
       if (!response.ok || !result.success) throw new Error("Submission failed");
       setStatus("success");
       form.reset();
@@ -567,7 +584,9 @@ export default function Platform() {
                 />
               </label>
               <p className="form-note">
-                We’ll use these details to respond to your enquiry.
+                {onlineContactAvailable
+                  ? "We’ll use these details to respond to your enquiry."
+                  : "Online delivery is being set up. We’ll prepare a prefilled email for you to send."}
               </p>
               <button
                 className="button"
@@ -576,7 +595,9 @@ export default function Platform() {
               >
                 {status === "sending"
                   ? "Sending your enquiry…"
-                  : "Start the conversation"}
+                  : onlineContactAvailable
+                    ? "Start the conversation"
+                    : "Prepare email enquiry"}
                 <LuPlus />
               </button>
               <div aria-live="polite" role="status">
@@ -591,6 +612,12 @@ export default function Platform() {
                     We couldn’t send your enquiry. Your details are still here —
                     please try again or{" "}
                     <a href="mailto:info@solutioneers.in">email us directly</a>.
+                  </p>
+                )}
+                {status === "email-draft" && (
+                  <p className="form-draft">
+                    Your details are ready. <a href={draftHref}>Open the prefilled email</a>
+                    {" "}and send it from your email app. This form has not sent it for you.
                   </p>
                 )}
               </div>

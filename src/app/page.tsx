@@ -1,4 +1,9 @@
 import Platform from "@/components/Platform";
 export default function Home() {
-  return <Platform />;
+  const onlineContactAvailable = Boolean(
+    process.env.MONGODB_URI ||
+      process.env.RESEND_API_KEY ||
+      process.env.NEXT_PUBLIC_CONTACT_ENDPOINT,
+  );
+  return <Platform onlineContactAvailable={onlineContactAvailable} />;
 }
