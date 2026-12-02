@@ -1,5 +1,6 @@
 import Platform from "@/components/Platform";
 import ArticleCards from "@/components/ArticleCards";
+export const dynamic = "force-dynamic";
 export const metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   const onlineContactAvailable = Boolean(

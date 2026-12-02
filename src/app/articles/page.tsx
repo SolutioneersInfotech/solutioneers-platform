@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import ArticleCards from "@/components/ArticleCards";
 import SubpageFooter from "@/components/SubpageFooter";
 import ScrollEffects from "@/components/ScrollEffects";
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Articles & insights | Solutioneers",
   description:
@@ -33,6 +35,16 @@ export default function ArticlesPage() {
           </p>
         </header>
         <ArticleCards />
+        <aside className="article-cta">
+          <h2>Have an idea worth sharing?</h2>
+          <p>
+            Write an article on business, technology, or growth. Our editorial
+            team reviews every submission before it goes live.
+          </p>
+          <Link className="button" href="/studio">
+            Write an article ↗
+          </Link>
+        </aside>
       </main>
       <SubpageFooter />
       <ScrollEffects />

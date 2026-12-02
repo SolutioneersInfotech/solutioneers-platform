@@ -1,7 +1,11 @@
 import type { MetadataRoute } from "next";
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/api/", "/studio", "/admin"],
+    },
     sitemap: "https://solutioneers.in/sitemap.xml",
   };
 }

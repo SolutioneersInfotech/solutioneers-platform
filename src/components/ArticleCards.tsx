@@ -1,7 +1,18 @@
 import Link from "next/link";
-import { articles, readingTime } from "@/lib/articles";
+import { getArticles, readingTime } from "@/lib/articles";
 import { LuArrowUpRight } from "react-icons/lu";
-export default function ArticleCards({ limit }: { limit?: number }) {
+export default async function ArticleCards({ limit }: { limit?: number }) {
+  let articles;
+  try {
+    articles = await getArticles();
+  } catch {
+    // Keep the marketing site usable without re-exposing any unpublished fallback.
+    return (
+      <p role="status">
+        Articles are temporarily unavailable. Please check back shortly.
+      </p>
+    );
+  }
   return (
     <div className="article-grid">
       {articles.slice(0, limit).map((article, index) => (

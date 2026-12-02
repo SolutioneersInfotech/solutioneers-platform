@@ -37,13 +37,35 @@ The optional external endpoint must accept POST JSON with `name`, `email`, `comp
 
 The website builds without service credentials. Online enquiry delivery requires at least one configured channel: MongoDB storage or Resend email delivery. When neither is configured, the form says so up front and prepares an email draft instead of making an unsuccessful API request. The visitor must send that draft from their email app. When both channels are configured, one can succeed if the other fails; a successful email is never treated as a failed submission because database storage failed. The form preserves input on errors.
 
-## Publishing articles
+## Article studio and administration
 
-Edit [src/content/articles.json](src/content/articles.json) to add or update an article. Each entry needs a unique lowercase, hyphenated `slug`, `title`, `description`, `category`, `author`, an ISO `publishedAt` date (`YYYY-MM-DD`), and `sections` containing a `heading` and an array of plain-text `paragraphs`.
+Open `/studio` to sign in, write, preview, save drafts, and submit articles. Anyone with a verified email can become a contributor. Open `/admin` for the administrator review queue. Administrators can approve and publish, request changes with feedback, edit drafts, and unpublish articles. The Articles page links to the studio.
 
-Set `published: false` while drafting. Set it to `true` when ready, run `npm run build`, and deploy. Published entries appear on the homepage, article index, individual article URLs, and sitemap. Drafts are excluded from all of those and return 404 at their article URL. Review the starter articles before publishing under your brand.
+Configure these server-only variables in local development and your production hosting environment:
 
-This is a repository-based publishing workflow, not a browser CMS. Content is rendered as plain text (no arbitrary HTML). Each published article includes a canonical URL, description, Open Graph article metadata, and Article structured data. The public domain is `https://solutioneers.in`; update the metadata and sitemap if it changes.
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | Required persistent database for accounts, sessions, drafts, published articles, and rate limits |
+| `RESEND_API_KEY` | Required to deliver sign-in codes |
+| `RESEND_FROM_EMAIL` | Sender on a verified Resend domain; the existing default is used if omitted |
+| `ARTICLE_AUTH_SECRET` | Required random secret of at least 32 characters; generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `ARTICLE_ADMIN_EMAILS` | Comma-separated administrator email addresses; no default administrator is granted |
+| `ARTICLE_SITE_URL` | Production origin, e.g. `https://solutioneers.in`; omit locally to use the request origin |
+| `MONGODB_DNS_SERVERS` | Optional comma-separated DNS server IP addresses, only for networks where Node cannot resolve MongoDB SRV records; omit when normal DNS works |
+
+Keep these values out of `NEXT_PUBLIC_*` variables and source control. Restart after changing local environment variables; redeploy after changing production configuration. Use HTTPS in production: session cookies are Secure, HttpOnly, SameSite=Lax and expire after seven days. Login codes expire after ten minutes, allow five attempts, and are consumed once. The database stores hashed session tokens and keyed code digests, not raw credentials. Email-code requests are limited per address and globally across server instances. The MongoDB user needs permission to create collections and indexes, including TTL and unique indexes. Admin access is derived on every authenticated request from the server allowlist, so removing an email revokes that role without waiting for the session to expire.
+
+Initial setup:
+
+1. Configure the variables above, including the actual administrator email address.
+2. Visit `/admin`, enter your name and authorised email, and verify the code from your inbox. No password or manual user database entry is needed.
+3. Click **Import existing website articles** once, then choose **All statuses** to manage the three existing articles. Import is idempotent and never overwrites edits. Their current URLs and published content are preserved.
+
+Existing articles in [src/content/articles.json](src/content/articles.json) remain public until imported; after import, the database controls publication and unpublishing. New contributions are stored in MongoDB. Approving an article makes it available immediately on the homepage, article index, individual URL, and sitemap without a rebuild. Drafts and pending submissions never appear publicly. **Start a revision** keeps the approved version live while the edited version is reviewed. Withdrawing a pending submission makes it editable again. A rejection returns the article to its author with feedback. Deletion is limited to unpublished drafts; unpublish first to remove a live article.
+
+Use **Save draft** before leaving the editor; unsaved text is kept in the current tab only. Concurrent edits are protected with version checks: if another session changed the article, reload the list before retrying. Content supports headings and plain-text paragraphs; HTML is escaped rather than executed. Each published article includes canonical, description, Open Graph and Article structured metadata. Private studio/admin pages are noindex. The public domain remains `https://solutioneers.in`.
+
+Run `node --test tests/contact.test.cjs tests/editorial.test.cjs` for isolated regression checks. These do not send emails or write to the production database.
 
 Service and industry navigation and detail pages are driven by [src/lib/offerings.ts](src/lib/offerings.ts). Menus support desktop click/keyboard interaction and expandable navigation on phones.
 

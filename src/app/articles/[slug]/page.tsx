@@ -1,17 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articles, readingTime } from "@/lib/articles";
+import { getArticle, readingTime } from "@/lib/articles";
 import SiteHeader from "@/components/SiteHeader";
 import SubpageFooter from "@/components/SubpageFooter";
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return articles.map(({ slug }) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = articles.find((a) => a.slug === slug);
+  const article = await getArticle(slug);
   if (!article) return {};
   return {
     title: `${article.title} | Solutioneers`,
@@ -29,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = articles.find((a) => a.slug === slug);
+  const article = await getArticle(slug);
   if (!article) notFound();
   const schema = {
     "@context": "https://schema.org",
@@ -37,8 +34,9 @@ export default async function ArticlePage({ params }: Props) {
     headline: article.title,
     description: article.description,
     datePublished: article.publishedAt,
+    dateModified: article.modifiedAt || article.publishedAt,
     author: {
-      "@type": "Organization",
+      "@type": article.author === "Solutioneers" ? "Organization" : "Person",
       name: article.author,
       url: "https://solutioneers.in",
     },
