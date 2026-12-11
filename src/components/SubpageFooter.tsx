@@ -7,6 +7,7 @@ export default function SubpageFooter() {
       </Link>
       <Link href="/#contact">Let’s build your next chapter ↗</Link>
       <Link href="/articles">Articles & insights</Link>
+      <Link href="/privacy">Privacy Policy</Link>
       <span>© {new Date().getFullYear()} Solutioneers</span>
     </footer>
   );

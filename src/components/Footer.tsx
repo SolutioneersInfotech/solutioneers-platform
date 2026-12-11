@@ -31,7 +31,7 @@ export default function Footer() {
           <div className="informations">
             <h3>Information</h3>
             <ul>
-              <li><Link href="/privacy-policy">Privacy Policy</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms-of-service">Terms of Service</Link></li>
               <li><Link href="/faq">FAQ</Link></li>
             </ul>
