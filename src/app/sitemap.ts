@@ -8,6 +8,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: base, priority: 1 },
     { url: `${base}/privacy`, priority: 0.5 },
+    { url: `${base}/terms-of-service`, priority: 0.5 },
+    { url: `${base}/data-deletion`, priority: 0.5 },
     { url: `${base}/articles`, priority: 0.8 },
     ...articles.map((a) => ({
       url: `${base}/articles/${a.slug}`,

@@ -7,12 +7,12 @@ import ScrollEffects from "@/components/ScrollEffects";
 export const metadata: Metadata = {
   title: "Privacy Policy | Solutioneers",
   description:
-    "Privacy Policy for Solutioneers Infotech Pvt. Ltd. (solutioneers.in) and its product subdomains, including DocAstra, HireAstra, and TradeAstra.",
+    "Privacy Policy for Solutioneers Infotech Pvt. Ltd. (solutioneers.in), centralized authentication (auth.solutioneers.in), and product subdomains including BizWapp, HireAstra, TradeAstra, QRAstra, and DocAstra.",
   alternates: { canonical: "https://solutioneers.in/privacy" },
   openGraph: {
     title: "Privacy Policy | Solutioneers",
     description:
-      "How Solutioneers Infotech Pvt. Ltd. handles personal information, cookies, local storage, advertising disclosures, and user privacy rights.",
+      "How Solutioneers Infotech Pvt. Ltd. handles personal information, centralized authentication, social login, cookies, local storage, advertising disclosures, and user privacy rights.",
     url: "https://solutioneers.in/privacy",
     type: "website",
   },
@@ -51,13 +51,17 @@ export default function PrivacyPolicyPage() {
               &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) collects, uses,
               stores, and protects information when you visit{" "}
               <Link href="https://solutioneers.in">solutioneers.in</Link> (the
-              &ldquo;Website&rdquo;) or interact with our services.
+              &ldquo;Website&rdquo;), authenticate through our centralized
+              identity service at <code>auth.solutioneers.in</code>, or use our
+              product ecosystem.
             </p>
             <p>
-              Where applicable, this policy also describes how privacy practices
-              apply across our product subdomains, including{" "}
-              <strong>DocAstra</strong>, <strong>HireAstra</strong>, and{" "}
-              <strong>TradeAstra</strong>. Individual product subdomains may
+              Where applicable, this policy covers our product subdomains and
+              applications, including <strong>BizWapp</strong>,{" "}
+              <strong>HireAstra</strong>, <strong>TradeAstra</strong>,{" "}
+              <strong>QRAstra</strong>, <strong>DocAstra</strong>,{" "}
+              <strong>TeleAI</strong>, and{" "}
+              <strong>Solutioneers MarketPlace</strong>. Individual products may
               publish supplemental product-specific notices that govern features
               unique to those products.
             </p>
@@ -67,10 +71,11 @@ export default function PrivacyPolicyPage() {
             <h2>2. Information We Collect &amp; Current Practices</h2>
             <p>
               We distinguish between services that are{" "}
-              <strong>currently active</strong> on our Website and integrations
-              that are <strong>planned or configured for future use</strong>:
+              <strong>currently active</strong> on our Website, centralized
+              authentication services, and integrations that are{" "}
+              <strong>planned or configured for future use</strong>:
             </p>
-            <h3>Currently Active</h3>
+            <h3>Currently Active on solutioneers.in</h3>
             <ul>
               <li>
                 <strong>Contact &amp; Project Enquiries:</strong> When you
@@ -111,9 +116,10 @@ export default function PrivacyPolicyPage() {
                 <code>ads.txt</code> file for Google AdSense publisher
                 verification (<code>pub-9927873722225235</code>). AdSense ad
                 scripts and consent-management tags are not currently loaded on
-                this Website, and are never loaded on this Privacy Policy page.
-                If advertising is activated in the future, it will be subject to
-                the disclosures and consent controls described below.
+                this Website, and are never loaded on this Privacy Policy page
+                or other legal pages. If advertising is activated in the future,
+                it will be subject to the disclosures and consent controls
+                described below.
               </li>
               <li>
                 <strong>Analytics:</strong> Third-party analytics scripts are
@@ -125,7 +131,59 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2>3. Product Subdomains (DocAstra, HireAstra, TradeAstra)</h2>
+            <h2>3. Centralized Authentication &amp; Social Login (auth.solutioneers.in)</h2>
+            <p>
+              Solutioneers provides centralized identity management at{" "}
+              <code>auth.solutioneers.in</code> to support sign-in across
+              participating Solutioneers products and subdomains. When you
+              register, sign in, or link an account through{" "}
+              <code>auth.solutioneers.in</code>, we may process:
+            </p>
+            <ul>
+              <li>
+                <strong>Identity &amp; Profile Data:</strong> Your name, email
+                address, and basic profile information provided directly or
+                received from a connected identity provider.
+              </li>
+              <li>
+                <strong>Social Authentication Providers:</strong> If you choose
+                to sign in using <strong>Meta Facebook Login</strong> or{" "}
+                <strong>Apple Sign In</strong>, we receive the provider-specific
+                user identifier (provider user ID), along with the name, email
+                address (including Apple private relay email if selected), and
+                basic profile details authorized by you during the provider
+                consent flow.
+              </li>
+              <li>
+                <strong>Account Linking:</strong> When you link a social login
+                provider to an existing Solutioneers account, we store the
+                association between your centralized Solutioneers account and
+                the provider user ID so you can sign in seamlessly across
+                supported products.
+              </li>
+              <li>
+                <strong>Session Cookies &amp; Tokens:</strong> Essential
+                authentication cookies and session tokens are used to maintain
+                your signed-in state, prevent CSRF/unauthorized access, and
+                route authenticated sessions across supported Solutioneers
+                subdomains.
+              </li>
+              <li>
+                <strong>Security &amp; Audit Logs:</strong> Authentication
+                events (such as sign-in attempts, provider linking/unlinking,
+                IP address, user-agent, and timestamps) may be logged to detect
+                fraud, unauthorized access, and abuse.
+              </li>
+            </ul>
+            <p>
+              For instructions on unlinking a social provider or requesting
+              deletion of your centralized account and associated data, please
+              visit our <Link href="/data-deletion">Data Deletion</Link> page.
+            </p>
+          </section>
+
+          <section>
+            <h2>4. Product Ecosystem (BizWapp, HireAstra, TradeAstra, QRAstra, DocAstra)</h2>
             <ul>
               <li>
                 <strong>DocAstra:</strong> DocAstra is designed around{" "}
@@ -144,17 +202,19 @@ export default function PrivacyPolicyPage() {
                 .
               </li>
               <li>
-                <strong>HireAstra &amp; TradeAstra:</strong> When you access
-                HireAstra or TradeAstra, only the information necessary to
-                provide those respective services is processed, subject to this
-                Privacy Policy and any product-specific notices presented within
-                those subdomains.
+                <strong>BizWapp, HireAstra, TradeAstra, QRAstra &amp; Other Products:</strong>{" "}
+                When you access these product subdomains, only the information
+                necessary to provide those respective services (including
+                centralized authentication data from{" "}
+                <code>auth.solutioneers.in</code> where enabled) is processed,
+                subject to this Privacy Policy and any product-specific notices
+                presented within those products.
               </li>
             </ul>
           </section>
 
           <section>
-            <h2>4. Google AdSense &amp; Third-Party Advertising Disclosures</h2>
+            <h2>5. Google AdSense &amp; Third-Party Advertising Disclosures</h2>
             <p>
               When Google AdSense or third-party advertising partners are
               active on our properties:
@@ -202,32 +262,39 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2>5. Service Providers &amp; Hosting</h2>
+            <h2>6. Service Providers &amp; Hosting</h2>
             <p>
               We rely on trusted infrastructure and service providers to operate
-              our Website and handle enquiries, including cloud hosting
-              providers, MongoDB for enquiry and editorial data storage, and
-              Resend for transactional email delivery. These providers process
-              data only as necessary to perform services on our behalf and are
-              subject to appropriate confidentiality and security obligations.
+              our Website, authentication services, and enquiries, including
+              cloud hosting providers, MongoDB for enquiry and editorial data
+              storage, and Resend for transactional email delivery. These
+              providers process data only as necessary to perform services on
+              our behalf and are subject to appropriate confidentiality and
+              security obligations.
             </p>
           </section>
 
           <section>
-            <h2>6. Data Retention &amp; Security</h2>
+            <h2>7. Data Retention, Deletion &amp; Security</h2>
             <p>
-              We retain enquiry records and communications only for as long as
-              necessary to respond to your request, maintain business records,
-              or comply with legal obligations. We implement reasonable
-              technical and organizational measures—including encrypted
-              transport (HTTPS), access controls, and HTTP-only session
-              cookies—to protect your information against unauthorized access,
-              alteration, or disclosure.
+              We retain enquiry records, authentication records, and
+              communications only for as long as necessary to provide our
+              services, respond to your requests, maintain security, or comply
+              with legal obligations. You may request unlinking of social
+              providers or deletion of your account and personal data at any
+              time via our <Link href="/data-deletion">Data Deletion</Link>{" "}
+              instructions.
+            </p>
+            <p>
+              We implement reasonable technical and organizational
+              measures—including encrypted transport (HTTPS), access controls,
+              and HTTP-only session cookies—to protect your information against
+              unauthorized access, alteration, or disclosure.
             </p>
           </section>
 
           <section>
-            <h2>7. Your Rights &amp; Regional Privacy Laws</h2>
+            <h2>8. Your Rights &amp; Regional Privacy Laws</h2>
             <p>
               Depending on your location, you may have rights under applicable
               data protection laws, including:
@@ -271,7 +338,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2>8. Contact Us</h2>
+            <h2>9. Contact Us</h2>
             <p>
               If you have any questions about this Privacy Policy or wish to
               exercise your privacy rights, please contact{" "}

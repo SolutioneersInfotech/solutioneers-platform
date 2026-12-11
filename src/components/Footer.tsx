@@ -33,6 +33,7 @@ export default function Footer() {
             <ul>
               <li><Link href="/privacy">Privacy Policy</Link></li>
               <li><Link href="/terms-of-service">Terms of Service</Link></li>
+              <li><Link href="/data-deletion">Data Deletion</Link></li>
               <li><Link href="/faq">FAQ</Link></li>
             </ul>
           </div>
