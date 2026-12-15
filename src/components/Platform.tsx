@@ -8,7 +8,6 @@ import { serviceGroups } from "@/lib/offerings";
 import IndustryCarousel from "@/components/IndustryCarousel";
 import {
   LuAsterisk,
-  LuAudioLines,
   LuBuilding2,
   LuChartNoAxesCombined,
   LuCheck,
@@ -20,6 +19,7 @@ import {
   LuPlus,
 } from "react-icons/lu";
 import { products } from "@/lib/products";
+import ProductCarousel from "@/components/ProductCarousel";
 const services = [
   {
     icon: LuBuilding2,
@@ -398,38 +398,11 @@ export default function Platform({
               to make technology useful.
             </p>
           </div>
-          <div className="products-grid">
-            {products.map((p) => (
-              <article className={`product-card ${p.color}`} key={p.name}>
-                <div className="product-art" aria-hidden="true">
-                  <div className="product-orbit" />
-                  <span className="product-initial">
-                    {p.name === "TeleAI" ? <LuAudioLines /> : p.initial}
-                  </span>
-                  <div className="product-lines">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-                <div className="product-info">
-                  <p>THE SOLUTIONEERS ECOSYSTEM</p>
-                  <h3>{p.name}</h3>
-                  <a
-                    className="text-link"
-                    href={productHref(p)}
-                    target={p.url ? "_blank" : undefined}
-                    rel={p.url ? "noopener noreferrer" : undefined}
-                  >
-                    {p.url ? "Visit product" : "Enquire about this product"}
-                    <LuPlus />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ProductCarousel
+            onEnquire={(p) => {
+              window.location.href = productHref(p);
+            }}
+          />
         </section>
         <section className="section process-section" id="process">
           <div className="shell">
