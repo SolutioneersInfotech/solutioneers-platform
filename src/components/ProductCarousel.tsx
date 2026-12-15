@@ -6,8 +6,6 @@ import {
   LuArrowRight,
   LuArrowUpRight,
   LuAudioLines,
-  LuPause,
-  LuPlay,
 } from "react-icons/lu";
 import { products, type ProductItem } from "@/lib/products";
 import styles from "./ProductCarousel.module.scss";
@@ -22,7 +20,6 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
   const paused = useRef(false);
   const interacting = useRef(false);
   const manualUntil = useRef(0);
-  const [playing, setPlaying] = useState(true);
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
@@ -41,7 +38,7 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
       const count = w >= 1100 ? 5 : w >= 760 ? 3 : w >= 480 ? 2 : 1;
       rail.style.setProperty(
         "--card-width",
-        `${(w - (count - 1) * 14) / count}px`,
+        `${(w - (count - 1) * 16) / count}px`,
       );
     };
     const observer = new ResizeObserver(resize);
@@ -69,7 +66,7 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
         !rail.contains(document.activeElement)
       ) {
         if (rail.scrollLeft >= span) rail.scrollLeft -= span;
-        if (playing && !reduced && visible && !document.hidden) {
+        if (!reduced && visible && !document.hidden) {
           carry += elapsed * 0.025;
           const pixels = Math.floor(carry);
           if (pixels) {
@@ -87,137 +84,138 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
       observer.disconnect();
       visibility.disconnect();
     };
-  }, [playing, reduced]);
+  }, [reduced]);
 
   function move(direction: number) {
     const rail = viewport.current;
     const span = group.current?.offsetWidth;
     if (!rail || !span) return;
     const card = group.current?.firstElementChild as HTMLElement | null;
-    const step = (card?.offsetWidth || 240) + 14;
+    const step = (card?.offsetWidth || 240) + 16;
     manualUntil.current = performance.now() + 1200;
-    if (direction < 0 && rail.scrollLeft < step) {
-      rail.scrollLeft += span;
-    } else if (direction > 0 && rail.scrollLeft + step >= span) {
-      rail.scrollLeft -= span;
-    }
+    if (rail.scrollLeft >= span) rail.scrollLeft -= span;
+    if (direction < 0 && rail.scrollLeft < step) rail.scrollLeft += span;
     rail.scrollBy({
       left: direction * step,
-      behavior: reduced ? "auto" : "smooth",
+      behavior: reduced ? "instant" : "smooth",
     });
   }
 
-  const renderCards = (isDuplicate: boolean) =>
-    products.map((p) => {
-      const href = p.url
-        ? p.url
-        : `/#contact`;
-      return (
-        <article
-          className={styles.card}
-          key={`${isDuplicate ? "dup-" : ""}${p.name}`}
-          aria-hidden={isDuplicate ? "true" : undefined}
-        >
-          <div className={styles.cardHeader}>
-            <span className={styles.logoBadge} aria-hidden="true">
-              {p.name === "TeleAI" ? <LuAudioLines /> : p.initial}
-            </span>
-            <div className={styles.titleWrap}>
-              <h3 className={styles.title}>{p.name}</h3>
-            </div>
-          </div>
-          <p className={styles.description}>{p.description}</p>
-          {p.url ? (
-            <a
-              className={styles.cta}
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              tabIndex={isDuplicate ? -1 : undefined}
-            >
-              Visit product <LuArrowUpRight aria-hidden="true" />
-            </a>
-          ) : (
-            <a
-              className={styles.cta}
-              href={href}
-              tabIndex={isDuplicate ? -1 : undefined}
-              onClick={(e) => {
-                if (onEnquire) {
-                  e.preventDefault();
-                  onEnquire(p);
-                }
-              }}
-            >
-              Enquire <LuArrowUpRight aria-hidden="true" />
-            </a>
-          )}
-        </article>
-      );
-    });
-
   return (
     <div
-      className={styles.wrapper}
+      className={styles.carousel}
       role="region"
       aria-label="Solutioneers product ecosystem"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") paused.current = true;
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") paused.current = false;
+      }}
     >
-      <div className={styles.controls}>
-        <div className={styles.arrows}>
-          <button
-            type="button"
-            className={styles.controlBtn}
-            onClick={() => move(-1)}
-            aria-label="Previous product"
-          >
-            <LuArrowLeft />
-          </button>
-          <button
-            type="button"
-            className={styles.controlBtn}
-            onClick={() => move(1)}
-            aria-label="Next product"
-          >
-            <LuArrowRight />
-          </button>
-          <button
-            type="button"
-            className={styles.controlBtn}
-            onClick={() => setPlaying((prev) => !prev)}
-            aria-label={playing ? "Pause product marquee" : "Play product marquee"}
-            aria-pressed={!playing}
-          >
-            {playing ? <LuPause /> : <LuPlay />}
-          </button>
-        </div>
-        <Link className={styles.viewAll} href="/#contact">
-          View All Products <LuArrowUpRight aria-hidden="true" />
-        </Link>
-      </div>
+      <button
+        className={`${styles.arrow} ${styles.previous}`}
+        type="button"
+        aria-label="Previous products"
+        onClick={() => move(-1)}
+      >
+        <LuArrowLeft />
+      </button>
 
       <div
         ref={viewport}
         className={styles.viewport}
-        onMouseEnter={() => {
-          paused.current = true;
+        tabIndex={0}
+        aria-label="Product cards. Use left and right arrow keys to browse."
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            move(event.key === "ArrowLeft" ? -1 : 1);
+          }
         }}
-        onMouseLeave={() => {
-          paused.current = false;
-        }}
-        onTouchStart={() => {
+        onPointerDown={() => {
           interacting.current = true;
         }}
-        onTouchEnd={() => {
+        onPointerUp={() => {
           interacting.current = false;
-          manualUntil.current = performance.now() + 1200;
+          manualUntil.current = performance.now() + 4000;
+        }}
+        onPointerCancel={() => {
+          interacting.current = false;
+          manualUntil.current = performance.now() + 4000;
+        }}
+        onPointerLeave={() => {
+          interacting.current = false;
+        }}
+        onWheel={() => {
+          manualUntil.current = performance.now() + 4000;
         }}
       >
-        <div ref={group} className={styles.group}>
-          {renderCards(false)}
+        <div className={styles.track}>
+          {[0, 1].map((copy) => (
+            <div
+              className={styles.group}
+              key={copy}
+              ref={copy === 0 ? group : undefined}
+              aria-hidden={copy === 1 ? true : undefined}
+            >
+              {products.map((p) => (
+                <article className={styles.card} key={p.name}>
+                  <div className={styles.cardHeader}>
+                    <span className={styles.logoBadge} aria-hidden="true">
+                      {p.name === "TeleAI" ? <LuAudioLines /> : p.initial}
+                    </span>
+                    <div className={styles.titleWrap}>
+                      <h3 className={styles.title}>{p.name}</h3>
+                    </div>
+                  </div>
+                  <p className={styles.description}>{p.description}</p>
+                  {p.url ? (
+                    <a
+                      className={styles.cta}
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={copy === 1 ? -1 : undefined}
+                    >
+                      Visit product <LuArrowUpRight aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link
+                      className={styles.cta}
+                      href="/#contact"
+                      tabIndex={copy === 1 ? -1 : undefined}
+                      onClick={(e) => {
+                        if (onEnquire) {
+                          e.preventDefault();
+                          onEnquire(p);
+                        }
+                      }}
+                    >
+                      Enquire <LuArrowUpRight aria-hidden="true" />
+                    </Link>
+                  )}
+                </article>
+              ))}
+            </div>
+          ))}
         </div>
-        <div className={styles.group} aria-hidden="true">
-          {renderCards(true)}
-        </div>
+      </div>
+
+      <button
+        className={`${styles.arrow} ${styles.next}`}
+        type="button"
+        aria-label="Next products"
+        onClick={() => move(1)}
+      >
+        <LuArrowRight />
+      </button>
+
+      <div className={styles.caption}>
+        <span>Explore our products. Built for real-world workflows.</span>
+        <Link className={styles.viewAll} href="/products">
+          View All Products <LuArrowUpRight aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

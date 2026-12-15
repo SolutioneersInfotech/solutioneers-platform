@@ -7,6 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://solutioneers.in";
   return [
     { url: base, priority: 1 },
+    { url: `${base}/products`, priority: 0.8 },
     { url: `${base}/privacy`, priority: 0.5 },
     { url: `${base}/terms-of-service`, priority: 0.5 },
     { url: `${base}/data-deletion`, priority: 0.5 },
