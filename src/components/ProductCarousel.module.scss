@@ -7,7 +7,6 @@
   overflow-y: hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
   padding-block: 8px;
   --card-width: 240px;
 
@@ -31,7 +30,6 @@
   flex: 0 0 var(--card-width);
   width: var(--card-width);
   height: 200px;
-  scroll-snap-align: start;
   padding: 16px;
   border-radius: 10px;
   border: 1px solid rgba(186, 237, 132, 0.18);
@@ -122,17 +120,19 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid #718b52;
-  background: var(--lime);
-  color: #182015;
+  border: 1px solid rgba(186, 237, 132, 0.35);
+  background: rgba(186, 237, 132, 0.2);
+  color: var(--lime);
+  backdrop-filter: blur(6px);
   box-shadow: 0 4px 20px #0006;
   font-size: 20px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, border-color 0.2s;
 
   &:hover,
   &:focus-visible {
-    background: #e2ffa9;
+    background: rgba(186, 237, 132, 0.35);
+    border-color: var(--lime);
     outline: none;
   }
 }
