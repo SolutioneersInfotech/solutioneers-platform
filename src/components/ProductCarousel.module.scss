@@ -2,34 +2,80 @@
   position: relative;
 }
 
-.viewport {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  padding-block: 8px;
-  --card-width: 240px;
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-  &::-webkit-scrollbar {
-    display: none;
+.row {
+  position: relative;
+  overflow: hidden;
+  padding-block: 4px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+
+  &:hover .track,
+  &:focus-within .track {
+    animation-play-state: paused;
   }
 }
 
 .track {
   display: flex;
   width: max-content;
+  will-change: transform;
+}
+
+.trackLeft {
+  animation: marqueeLeft 38s linear infinite;
+}
+
+.trackRight {
+  animation: marqueeRight 38s linear infinite;
+}
+
+@keyframes marqueeLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .group {
   display: flex;
+  flex-shrink: 0;
   gap: 16px;
   padding-right: 16px;
 }
 
 .card {
-  flex: 0 0 var(--card-width);
-  width: var(--card-width);
-  height: 200px;
+  flex: 0 0 260px;
+  width: 260px;
+  height: 196px;
   padding: 16px;
   border-radius: 10px;
   border: 1px solid rgba(186, 237, 132, 0.18);
@@ -110,47 +156,12 @@
   }
 }
 
-.arrow {
-  position: absolute;
-  top: 108px;
-  transform: translateY(-50%);
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(186, 237, 132, 0.35);
-  background: rgba(186, 237, 132, 0.2);
-  color: var(--lime);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 20px #0006;
-  font-size: 20px;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(186, 237, 132, 0.35);
-    border-color: var(--lime);
-    outline: none;
-  }
-}
-
-.previous {
-  left: -22px;
-}
-
-.next {
-  right: -22px;
-}
-
 .caption {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 18px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -173,12 +184,27 @@
   }
 }
 
-@media (max-width: 850px) {
-  .previous {
-    left: -16px;
+@media (max-width: 640px) {
+  .row {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
   }
-  .next {
-    right: -16px;
+
+  .card {
+    flex: 0 0 235px;
+    width: 235px;
   }
 }
 
@@ -188,5 +214,23 @@
   }
   .caption > span {
     max-width: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .trackLeft,
+  .trackRight {
+    animation: none;
   }
 }
