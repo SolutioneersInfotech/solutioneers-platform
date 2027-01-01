@@ -1,60 +1,230 @@
+export interface SolChatMessage {
+  role: "assistant" | "user";
+  text: string;
+}
+
+export interface SolChatResponse {
+  reply: string;
+  suggestedTopics?: string[];
+  handoffBrief?: string | null;
+  mode?: "llm" | "guide";
+}
+
 export const chatTopics = [
-  "AI & automation",
-  "Grow revenue",
-  "ERP & CRM",
-  "Our services",
-  "Project pricing",
+  "Build a website or app",
+  "Automate with AI",
+  "Grow leads & revenue",
+  "Explore Solutioneers products",
+  "Start a new business",
 ];
 
+export const solWelcomeMessage: SolChatMessage = {
+  role: "assistant",
+  text: "Hi, I’m Sol — Solutioneers’ AI Growth Architect. Tell me what you’re building or trying to improve, and I’ll help you map the fastest path forward.",
+};
+
 export function getChatReply(question: string): string {
-  const text = question.toLowerCase();
+  return getSolFallbackReply([{ role: "user", text: question }]).reply;
+}
+
+export function getSolFallbackReply(
+  history: SolChatMessage[],
+): SolChatResponse {
+  const userMessages = history.filter((m) => m.role === "user");
+  const latest = userMessages.at(-1)?.text ?? "";
+  const text = latest.toLowerCase();
+  const turns = userMessages.length;
+
+  const brief =
+    turns >= 2
+      ? `Goal & context from Sol chat:\n${userMessages
+          .slice(-4)
+          .map((m) => `- ${m.text}`)
+          .join("\n")}`
+      : null;
+
   if (/\b(price|pricing|cost|budget|quote|quotation|rate)\b/.test(text)) {
-    return "Projects are scoped around your goals, integrations, and delivery needs. We don’t have a fixed price list. Share your requirements and budget in the enquiry form so the team can discuss an approach and proposal.";
+    return {
+      reply:
+        "We scope every engagement around your goals, integrations, and timeline rather than rigid tiers. What are you looking to build, and do you have a rough target launch window?",
+      suggestedTopics: [
+        "Under ₹50k starter scope",
+        "₹50k–₹3L full build",
+        "Send brief to team",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
+
   if (
     /\b(human|person|team|contact|call|phone|email|talk|meeting)\b/.test(text)
   ) {
-    return "You can reach the Solutioneers team at info@solutioneers.in or +91 73767 00783. Use ‘Discuss with our team’ below to bring your question into the enquiry form. This chat is an automated service guide, not a live conversation with the team.";
+    return {
+      reply:
+        "Happy to connect you directly with our team at info@solutioneers.in or +91 73767 00783. Click ‘Send brief to team’ below and I’ll carry your details straight into the enquiry form.",
+      suggestedTopics: ["Build a website or app", "Automate with AI"],
+      handoffBrief:
+        brief || "I'd like to speak with the Solutioneers team about my project.",
+      mode: "guide",
+    };
   }
-  if (/\b(bizwapp|tradeastra|teleai|marketplace|products?)\b/.test(text)) {
-    return "Our product ecosystem includes Bizwapp, TradeAstra, TeleAI, and Solutioneers MarketPlace. Explore the product section for available links, or ask the team for details about a specific product.";
+
+  if (
+    /\b(docastra|qrastra|bizwapp|tradeastra|teleai|marketplace|products?)\b/.test(
+      text,
+    )
+  ) {
+    return {
+      reply:
+        "Our live product ecosystem covers DocAstra (privacy-first PDF & document tools), QRAstra (QR & smart links), Bizwapp (WhatsApp business automation), TradeAstra (trading analytics), TeleAI (AI voice calling agents), and Marketplace. Which workflow are you trying to streamline?",
+      suggestedTopics: [
+        "WhatsApp automation (Bizwapp)",
+        "AI voice calling (TeleAI)",
+        "Custom software build",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
+
+  if (/\b(whatsapp|bizwapp)\b/.test(text)) {
+    return {
+      reply:
+        "Bizwapp is built specifically for WhatsApp Cloud API team inboxes, template campaigns, and automated customer follow-ups. Roughly how many customer conversations or leads does your team handle each month?",
+      suggestedTopics: [
+        "Under 1,000 chats/mo",
+        "1,000–10,000 chats/mo",
+        "Send brief to team",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
+  }
+
+  if (/\b(voice|calling|telephony|ivr|teleai)\b/.test(text)) {
+    return {
+      reply:
+        "TeleAI handles inbound IVR, outbound lead qualification, and appointment reminders with structured CRM sync in English, Hindi, and Hinglish. Are you looking to automate outbound lead follow-ups or inbound support calls first?",
+      suggestedTopics: [
+        "Outbound lead qualification",
+        "24/7 inbound support",
+        "Send brief to team",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
+  }
+
   if (
     /\b(ai|artificial intelligence|automat\w*|chatbot\w*|bot|workflow\w*)\b/.test(
       text,
     )
   ) {
-    return "Put AI to work on the tasks slowing your team down. We can discuss chatbot experiences, connected workflows, and automation around your existing software. Start with one repetitive task and a clear goal, then agree on the right solution, human oversight, and how to measure its impact.";
+    return {
+      reply:
+        "Great starting point—AI works best when tied to one clear bottleneck. Are you looking to automate WhatsApp follow-ups (like Bizwapp), inbound/outbound calling (like TeleAI), or a custom internal workflow?",
+      suggestedTopics: [
+        "WhatsApp customer automation",
+        "AI voice calling",
+        "Custom AI workflow",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
+
   if (/\b(erp|crm|integration\w*|operations?|software)\b/.test(text)) {
-    return "Bring customer relationships, teams, and operations together. Solutioneers builds custom ERP, CRM, integrations, and software around your workflows. Tell us which tools you use today and where manual work or disconnected data is getting in the way.";
+    return {
+      reply:
+        "We design custom ERP, CRM, and connected internal tools around how your team actually operates. Which tools or spreadsheets are creating the most manual work for you today?",
+      suggestedTopics: [
+        "Replace manual spreadsheets",
+        "Connect existing tools",
+        "Custom CRM / ERP",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
+
   if (
     /\b(revenue|grow\w*|sales|lead\w*|marketing|seo|conversion\w*)\b/.test(text)
   ) {
-    return "We help companies grow revenue by connecting their digital presence, marketing, and sales workflows. That could mean a better website, SEO and campaigns, or a CRM that helps your team follow up. Share your biggest growth challenge and we’ll explore a practical starting point.";
+    return {
+      reply:
+        "To grow revenue predictably, we connect high-converting websites, SEO/campaigns, and automated lead follow-up. Where do you feel you’re losing the most opportunities right now—traffic, website conversion, or follow-ups?",
+      suggestedTopics: [
+        "More qualified traffic (SEO)",
+        "Higher website conversion",
+        "Faster lead follow-up",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
+
   if (
-    /\b(register\w*|registration|llp|ngo|private|pvt|company setup)\b/.test(
+    /\b(register\w*|registration|llp|ngo|private|pvt|company setup|new business|start a)\b/.test(
       text,
     )
   ) {
-    return "We support business setup in India, including LLP, Private Limited, and NGO registration. Requirements depend on your chosen entity and circumstances. The team can help you understand the next steps, then support your brand and digital launch.";
+    return {
+      reply:
+        "We help founders go from zero to launch—LLP, Private Limited, or NGO registration in India, followed by brand identity, website, and growth systems. Which entity type are you considering?",
+      suggestedTopics: ["Private Limited", "LLP", "NGO registration"],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
+
   if (/\b(logo|brand\w*|design|ux|ui)\b/.test(text)) {
-    return "Make your business easier to recognise and your products easier to use. We help with logos, brand identity, UI/UX, and website design. Bring your audience, business goals, and any existing brand assets to the conversation.";
+    return {
+      reply:
+        "Strong design builds instant trust. Are you creating a brand from scratch, refreshing an existing identity, or redesigning a web/mobile product?",
+      suggestedTopics: [
+        "New brand & logo",
+        "Website / app UI redesign",
+        "Full brand + web launch",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
-  if (/\b(website\w*|web|app\w*|ecommerce|e-commerce|store)\b/.test(text)) {
-    return "We design and build websites, e-commerce experiences, and custom applications. We start with your audience and business goals, then work through scope, design, development, and launch. Tell us what the site or app needs to help your customers do.";
+
+  if (/\b(website\w*|web|app\w*|ecommerce|e-commerce|store|build)\b/.test(text)) {
+    return {
+      reply:
+        "We build fast websites, e-commerce stores, and custom web/mobile apps. What kind of business is this for, and what’s the main action you want visitors or users to take?",
+      suggestedTopics: [
+        "Business / SaaS website",
+        "E-commerce store",
+        "Custom web or mobile app",
+      ],
+      handoffBrief: brief,
+      mode: "guide",
+    };
   }
-  if (/\b(service\w*|help|offer\w*|do)\b/.test(text)) {
-    return "We connect business registration, brand and UI/UX design, websites and applications, digital marketing, ERP/CRM, and AI-enabled automation. You can start with one service or plan a broader transformation with the team.";
-  }
-  if (/\b(time|timeline|weeks?|months?|delivery|deadline)\b/.test(text)) {
-    return "Timelines depend on scope, integrations, and the content or assets available. Share your target launch date in the enquiry form; the team will discuss milestones before agreeing on delivery dates.";
-  }
+
   if (/^(hi|hello|hey|thanks|thank you)[!.\s]*$/.test(text.trim())) {
-    return "Hello! I can help you explore Solutioneers’ services, AI and automation, revenue growth, or project planning. What would you like to improve in your business?";
+    return {
+      reply:
+        "Hey there! I’m Sol. What’s the biggest project, bottleneck, or growth goal on your radar right now?",
+      suggestedTopics: chatTopics.slice(0, 4),
+      handoffBrief: null,
+      mode: "guide",
+    };
   }
-  return "I don’t have a reliable answer to that in our service guide. I can help with our services, AI and automation, growth, ERP/CRM, and project pricing. For anything more specific, use ‘Discuss with our team’ to pass your question into the enquiry form.";
+
+  return {
+    reply:
+      "Got it—I’d love to understand a bit more so I can point you to the right Solutioneers service or product. What industry are you in, and what outcome would make this project a win?",
+    suggestedTopics: [
+      "Build a website or app",
+      "Automate with AI",
+      "Grow leads & revenue",
+    ],
+    handoffBrief: brief,
+    mode: "guide",
+  };
 }

@@ -26,10 +26,12 @@ Set these in `.env.local`, then restart development or rebuild production:
 | `RESEND_API_KEY`               | Optional: sends enquiries to the notification recipient through Resend                              |
 | `RESEND_FROM_EMAIL`            | Optional: sender on a verified Resend domain; defaults to `Solutioneers <no-reply@solutioneers.in>` |
 | `ADMIN_EMAIL`                  | Notification recipient; existing default is `connect@solutioneers.in`                               |
+| `GEMINI_API_KEY`               | Optional: enables live LLM responses for Sol (`/api/chat`) via Gemini (default `gemini-2.5-flash`)  |
+| `OPENAI_API_KEY`               | Optional: alternative LLM provider for Sol (`/api/chat`, default `gpt-4o-mini`)                     |
 
 Resend requires the sender domain to be added and DNS-verified in the account owning the API key. An unverified domain returns `EMAIL_DOMAIN_NOT_VERIFIED` (HTTP 503) from the contact endpoint; the form preserves visitor input and offers direct email.
 
-The website chatbot is a local automated service guide with suggested topics, typed questions, and a handoff to the enquiry form. It uses curated service answers, not an external AI model. Conversations stay in tab memory until reset or reload; handoff copies the latest questions into the form for review before submission.
+The website assistant (**Sol**) is an AI Growth Architect embedded in the Hero and floating chat widget (`/api/chat`). When `GEMINI_API_KEY` or `OPENAI_API_KEY` is configured on the server, Sol runs LLM-powered customer discovery and generates a project brief for one-click handoff into the enquiry form; without an API key it gracefully falls back to a local consultative guide. Conversations stay in tab memory until reset or reload.
 
 Product URLs are deliberately not guessed. Until configured, each product offers an email enquiry link. Public environment variables are included in the browser bundle: never put credentials in them.
 
