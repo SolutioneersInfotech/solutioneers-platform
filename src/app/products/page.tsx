@@ -6,6 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SubpageFooter from "@/components/SubpageFooter";
 import ScrollEffects from "@/components/ScrollEffects";
 import { products } from "@/lib/products";
+import styles from "./products.module.scss";
 
 export const metadata: Metadata = {
   title: "Products | Solutioneers",
@@ -39,123 +40,62 @@ export default function ProductsPage() {
           </p>
         </header>
 
-        <section
-          aria-label="Full product catalogue"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: "18px",
-            marginBottom: "3rem",
-          }}
-        >
+        <section aria-label="Full product catalogue" className={styles.grid}>
           {products.map((p) => {
             const enquireHref = `/#contact`;
             return (
-              <article
-                key={p.name}
-                style={{
-                  border: "1px solid rgba(186, 237, 132, 0.2)",
-                  borderRadius: "10px",
-                  padding: "20px",
-                  background: "linear-gradient(160deg, #1a211d 0%, #131815 100%)",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  gap: "14px",
-                  minHeight: "200px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: "38px",
-                      height: "38px",
-                      borderRadius: "8px",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: 700,
-                      background: "rgba(186, 237, 132, 0.12)",
-                      color: "#baed84",
-                      border: "1px solid rgba(186, 237, 132, 0.28)",
-                      flexShrink: 0,
-                      padding: "6px",
-                      overflow: "hidden",
-                    }}
-                  >
+              <article key={p.name} className={styles.card}>
+                {p.image ? (
+                  <span className={styles.cardMedia} aria-hidden="true">
+                    <Image
+                      src={p.image}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      style={{
+                        objectFit: "cover",
+                        objectPosition: p.imagePosition || "top center",
+                      }}
+                    />
+                  </span>
+                ) : null}
+
+                <div className={styles.header}>
+                  <span aria-hidden="true" className={styles.logoBadge}>
                     {p.logo ? (
                       <Image
                         src={p.logo}
                         alt=""
                         width={26}
                         height={26}
-                        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                        className={styles.logoImg}
                       />
                     ) : (
                       p.initial
                     )}
                   </span>
                   <div>
-                    <h2 style={{ margin: 0, fontSize: "1.125rem", color: "#f2f7f0" }}>
-                      {p.name}
-                    </h2>
+                    <h2 className={styles.title}>{p.name}</h2>
                     {p.launched ? (
-                      <span
-                        style={{
-                          fontSize: "0.75rem",
-                          color: "#baed84",
-                          fontWeight: 500,
-                        }}
-                      >
-                        Live Product
-                      </span>
+                      <span className={styles.status}>Live Product</span>
                     ) : null}
                   </div>
                 </div>
 
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: "0.9rem",
-                    lineHeight: 1.55,
-                    color: "rgba(232, 240, 230, 0.8)",
-                  }}
-                >
-                  {p.description}
-                </p>
+                <p className={styles.description}>{p.description}</p>
 
-                <div>
+                <div className={styles.footer}>
                   {p.url ? (
                     <a
                       href={p.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        fontSize: "0.875rem",
-                        fontWeight: 500,
-                        color: "#baed84",
-                        textDecoration: "none",
-                      }}
+                      className={styles.cta}
                     >
                       Visit product <LuArrowUpRight aria-hidden="true" />
                     </a>
                   ) : (
-                    <Link
-                      href={enquireHref}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        fontSize: "0.875rem",
-                        fontWeight: 500,
-                        color: "#baed84",
-                        textDecoration: "none",
-                      }}
-                    >
+                    <Link href={enquireHref} className={styles.cta}>
                       Enquire <LuArrowUpRight aria-hidden="true" />
                     </Link>
                   )}

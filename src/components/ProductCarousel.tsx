@@ -16,6 +16,20 @@ const secondRowProducts: ProductItem[] = products.slice(midpoint);
 export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
   const renderCard = (p: ProductItem, isHidden: boolean, keyPrefix: string) => (
     <article className={styles.card} key={`${keyPrefix}-${p.name}`}>
+      {p.image ? (
+        <span className={styles.cardMedia} aria-hidden="true">
+          <Image
+            src={p.image}
+            alt=""
+            fill
+            sizes="260px"
+            style={{
+              objectFit: "cover",
+              objectPosition: p.imagePosition || "top center",
+            }}
+          />
+        </span>
+      ) : null}
       <div className={styles.cardHeader}>
         <span className={styles.logoBadge} aria-hidden="true">
           {p.logo ? (

@@ -73,27 +73,66 @@
 }
 
 .card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   flex: 0 0 260px;
   width: 260px;
   height: 196px;
   padding: 16px;
   border-radius: 10px;
-  border: 1px solid rgba(186, 237, 132, 0.18);
+  border: 1px solid rgba(186, 237, 132, 0.22);
   background: linear-gradient(160deg, #1a211d 0%, #131815 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover,
   &:focus-within {
     border-color: rgba(186, 237, 132, 0.55);
     transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+    .cardMedia img {
+      opacity: 0.44;
+      filter: blur(0.4px) saturate(0.95) contrast(1.05);
+      transform: scale(1.05);
+    }
+  }
+}
+
+.cardMedia {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+
+  img {
+    opacity: 0.3;
+    filter: blur(1.4px) saturate(0.85) contrast(1.04);
+    transform: scale(1.02);
+    transition: transform 0.45s ease, opacity 0.25s ease, filter 0.3s ease;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      160deg,
+      rgba(13, 19, 16, 0.92) 0%,
+      rgba(15, 22, 18, 0.74) 50%,
+      rgba(10, 15, 13, 0.93) 100%
+    );
   }
 }
 
 .cardHeader {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -109,9 +148,10 @@
   font-weight: 700;
   font-size: 0.95rem;
   flex-shrink: 0;
-  background: rgba(186, 237, 132, 0.12);
+  background: rgba(16, 24, 19, 0.75);
+  backdrop-filter: blur(8px);
   color: #baed84;
-  border: 1px solid rgba(186, 237, 132, 0.28);
+  border: 1px solid rgba(186, 237, 132, 0.36);
   overflow: hidden;
   padding: 5px;
 }
@@ -130,17 +170,21 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #f2f7f0;
+  color: #f5faf3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .description {
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: 0.825rem;
-  line-height: 1.45;
-  color: rgba(232, 240, 230, 0.78);
+  line-height: 1.48;
+  color: rgba(238, 245, 236, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -148,14 +192,18 @@
 }
 
 .cta {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 0.8125rem;
-  font-weight: 500;
-  color: #baed84;
+  font-weight: 600;
+  color: #cefa70;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   text-decoration: none;
   margin-top: auto;
+  width: fit-content;
 
   &:hover,
   &:focus-visible {
