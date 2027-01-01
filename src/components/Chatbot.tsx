@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { LuArrowUpRight, LuSend, LuX } from "react-icons/lu";
+import { LuArrowUpRight, LuCheck, LuMail, LuSend, LuX } from "react-icons/lu";
 import {
   chatTopics,
   getSolFallbackReply,
+  inferServiceFromMessages,
   solWelcomeMessage,
+  type ContactBudgetValue,
+  type ContactServiceValue,
   type SolChatMessage,
   type SolChatResponse,
 } from "@/lib/chatbot";
@@ -14,12 +17,32 @@ import styles from "./Chatbot.module.scss";
 
 interface ChatbotProps {
   onEnquire: (message: string) => void;
+  onlineContactAvailable?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
+const SERVICE_OPTIONS: Array<{ value: ContactServiceValue; label: string }> = [
+  { value: "web-development", label: "Website development" },
+  { value: "mobile-app-development", label: "Application development" },
+  { value: "ui-ux-design", label: "Brand & UI/UX design" },
+  { value: "digital-marketing", label: "Digital marketing" },
+  { value: "seo-services", label: "SEO services" },
+  { value: "other", label: "AI, ERP/CRM, Registration & Other" },
+];
+
+const BUDGET_OPTIONS: Array<{ value: ContactBudgetValue; label: string }> = [
+  { value: "not-sure", label: "Let’s figure it out" },
+  { value: "under-25k", label: "Under ₹25,000" },
+  { value: "25k-50k", label: "₹25,000–₹50,000" },
+  { value: "50k-100k", label: "₹50,000–₹1,00,000" },
+  { value: "100k-300k", label: "₹1,00,000–₹3,00,000" },
+  { value: "over-300k", label: "₹3,00,000+" },
+];
+
 export default function Chatbot({
   onEnquire,
+  onlineContactAvailable = true,
   open: controlledOpen,
   onOpenChange,
 }: ChatbotProps) {
@@ -35,6 +58,23 @@ export default function Chatbot({
   const [thinking, setThinking] = useState(false);
   const [mode, setMode] = useState<"llm" | "guide">("llm");
 
+  // In-chat email composer state
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [senderCompany, setSenderCompany] = useState("");
+  const [selectedService, setSelectedService] =
+    useState<ContactServiceValue>("other");
+  const [selectedBudget, setSelectedBudget] =
+    useState<ContactBudgetValue>("not-sure");
+  const [emailBody, setEmailBody] = useState("");
+  const [emailStatus, setEmailStatus] = useState<
+    "idle" | "sending" | "sent" | "error" | "draft"
+  >("idle");
+  const [emailError, setEmailError] = useState("");
+  const [draftMailto, setDraftMailto] = useState("");
+  const submissionRef = useRef<{ payload: string; id: string } | null>(null);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -45,17 +85,39 @@ export default function Chatbot({
   }
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
+    if (open && !emailOpen) inputRef.current?.focus();
+  }, [open, emailOpen]);
 
   useEffect(() => {
     if (open && logRef.current)
       logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [messages, thinking, handoffBrief, open]);
+  }, [messages, thinking, handoffBrief, emailOpen, emailStatus, open]);
 
   function close() {
     setOpen(false);
     launcherRef.current?.focus();
+  }
+
+  function buildDefaultBrief(currentMessages: SolChatMessage[], brief?: string | null) {
+    if (brief?.trim()) return brief.trim();
+    const questions = currentMessages
+      .filter((m) => m.role === "user")
+      .slice(-4)
+      .map((m) => `- ${m.text}`);
+    return questions.length
+      ? `Project brief from Sol chat:\n${questions.join("\n")}`
+      : "I'd like to discuss how Solutioneers can help my business grow.";
+  }
+
+  function openEmailComposer(
+    currentMessages: SolChatMessage[] = messages,
+    brief: string | null = handoffBrief,
+  ) {
+    setSelectedService(inferServiceFromMessages(currentMessages));
+    setEmailBody((prev) => prev.trim() || buildDefaultBrief(currentMessages, brief));
+    setEmailStatus("idle");
+    setEmailError("");
+    setEmailOpen(true);
   }
 
   async function ask(question: string) {
@@ -79,28 +141,42 @@ export default function Chatbot({
 
       const data = (await response.json()) as Partial<SolChatResponse>;
       if (typeof data.reply === "string" && data.reply.trim()) {
-        setMessages((prev) => [
-          ...prev.slice(-26),
-          { role: "assistant", text: data.reply!.trim() },
-        ]);
+        const updatedMessages: SolChatMessage[] = [
+          ...nextHistory.slice(-26),
+          { role: "assistant", text: data.reply.trim() },
+        ];
+        setMessages(updatedMessages);
         if (data.suggestedTopics?.length) setTopics(data.suggestedTopics);
         if (data.handoffBrief) setHandoffBrief(data.handoffBrief);
         if (data.mode) setMode(data.mode);
+        if (data.openEmailForm) {
+          openEmailComposer(
+            updatedMessages,
+            data.handoffBrief ?? handoffBrief,
+          );
+        }
       } else {
         throw new Error("Unexpected response");
       }
     } catch {
       const fallback = getSolFallbackReply(nextHistory);
-      setMessages((prev) => [
-        ...prev.slice(-26),
+      const updatedMessages: SolChatMessage[] = [
+        ...nextHistory.slice(-26),
         { role: "assistant", text: fallback.reply },
-      ]);
+      ];
+      setMessages(updatedMessages);
       if (fallback.suggestedTopics?.length) setTopics(fallback.suggestedTopics);
       if (fallback.handoffBrief) setHandoffBrief(fallback.handoffBrief);
       setMode("guide");
+      if (fallback.openEmailForm) {
+        openEmailComposer(
+          updatedMessages,
+          fallback.handoffBrief ?? handoffBrief,
+        );
+      }
     } finally {
       setThinking(false);
-      inputRef.current?.focus();
+      if (!emailOpen) inputRef.current?.focus();
     }
   }
 
@@ -109,29 +185,130 @@ export default function Chatbot({
     void ask(input);
   }
 
-  function handoff() {
-    const questions = messages
-      .filter((message) => message.role === "user")
-      .slice(-4)
-      .map((message) => message.text);
-    setOpen(false);
-    onEnquire(
-      handoffBrief ||
-        (questions.length
-          ? `Project brief from Sol chat:\n${questions.map((q) => `- ${q}`).join("\n")}`
-          : "I'd like to discuss how Solutioneers can help my business grow."),
+  function prepareMailtoFallback() {
+    const serviceLabel =
+      SERVICE_OPTIONS.find((s) => s.value === selectedService)?.label ||
+      selectedService;
+    const budgetLabel =
+      BUDGET_OPTIONS.find((b) => b.value === selectedBudget)?.label ||
+      selectedBudget;
+    const subject = `Solutioneers enquiry via Sol: ${serviceLabel}`;
+    const body = `Name: ${senderName}\nEmail: ${senderEmail}\nCompany: ${senderCompany || "Not provided"}\nService: ${serviceLabel}\nBudget: ${budgetLabel}\n\n${emailBody}`;
+    setDraftMailto(
+      `mailto:info@solutioneers.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
     );
+    setEmailStatus("draft");
+  }
+
+  async function sendEmailFromChat(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (emailStatus === "sending") return;
+
+    const cleanName = senderName.trim();
+    const cleanEmail = senderEmail.trim();
+    const cleanMessage = emailBody.trim();
+    if (!cleanName || !cleanEmail || !cleanMessage) return;
+
+    if (!onlineContactAvailable) {
+      prepareMailtoFallback();
+      return;
+    }
+
+    const payloadObj = {
+      name: cleanName,
+      email: cleanEmail,
+      company: senderCompany.trim(),
+      service: selectedService,
+      budget: selectedBudget,
+      message: cleanMessage,
+    };
+    const payloadStr = JSON.stringify(payloadObj);
+    if (submissionRef.current?.payload !== payloadStr) {
+      submissionRef.current = { payload: payloadStr, id: crypto.randomUUID() };
+    }
+
+    setEmailStatus("sending");
+    setEmailError("");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(
+        process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "/api/contact",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...payloadObj,
+            submissionId: submissionRef.current.id,
+          }),
+          signal: controller.signal,
+        },
+      );
+      const result = (await response.json()) as {
+        success?: boolean;
+        code?: string;
+        error?: string;
+      };
+
+      if (result.code === "CONTACT_NOT_CONFIGURED") {
+        prepareMailtoFallback();
+        return;
+      }
+
+      if (!response.ok || !result.success) {
+        setEmailError(
+          result.error ||
+            "Email delivery is temporarily unavailable. Please try again or email info@solutioneers.in.",
+        );
+        setEmailStatus("error");
+        return;
+      }
+
+      submissionRef.current = null;
+      setEmailStatus("sent");
+      setEmailOpen(false);
+      setHandoffBrief(null);
+      setEmailBody("");
+      setMessages((prev) => [
+        ...prev.slice(-26),
+        {
+          role: "assistant",
+          text: `Email sent! I’ve shared your brief with the Solutioneers team and sent a confirmation to ${cleanEmail}. We’ll be in touch shortly.`,
+        },
+      ]);
+    } catch {
+      setEmailError(
+        "Couldn’t confirm email delivery. Please retry or email info@solutioneers.in directly.",
+      );
+      setEmailStatus("error");
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function handoffToForm() {
+    setOpen(false);
+    onEnquire(buildDefaultBrief(messages, handoffBrief));
   }
 
   function reset() {
     setMessages([solWelcomeMessage]);
     setTopics(chatTopics);
     setHandoffBrief(null);
+    setEmailOpen(false);
+    setEmailStatus("idle");
+    setEmailError("");
+    setEmailBody("");
     setInput("");
     inputRef.current?.focus();
   }
 
-  const avatarMood = thinking ? "thinking" : handoffBrief ? "happy" : "idle";
+  const avatarMood = thinking
+    ? "thinking"
+    : emailStatus === "sent" || handoffBrief
+      ? "happy"
+      : "idle";
 
   return (
     <div className={styles.widget}>
@@ -190,36 +367,174 @@ export default function Chatbot({
               </div>
             )}
 
-            {handoffBrief && !thinking && (
+            {handoffBrief && !thinking && !emailOpen && (
               <div className={styles.briefCard}>
                 <strong>Project brief ready</strong>
                 <p>
-                  Sol summarized your goals so our team can jump straight into
-                  scoping.
+                  Sol summarized your goals. Send it straight to our team from
+                  here.
                 </p>
-                <button type="button" onClick={handoff}>
-                  Send brief to team <LuArrowUpRight aria-hidden="true" />
-                </button>
+                <div className={styles.briefButtons}>
+                  <button
+                    type="button"
+                    onClick={() => openEmailComposer(messages, handoffBrief)}
+                  >
+                    <LuMail aria-hidden="true" /> Email brief now
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.briefSecondary}
+                    onClick={handoffToForm}
+                  >
+                    Open form <LuArrowUpRight aria-hidden="true" />
+                  </button>
+                </div>
               </div>
+            )}
+
+            {emailOpen && (
+              <form
+                className={styles.emailCard}
+                onSubmit={sendEmailFromChat}
+                aria-label="Send email from Sol chat"
+              >
+                <div className={styles.emailCardHeader}>
+                  <strong>
+                    <LuMail aria-hidden="true" /> Email Solutioneers
+                  </strong>
+                  <button
+                    type="button"
+                    className={styles.emailClose}
+                    onClick={() => setEmailOpen(false)}
+                    aria-label="Close email form"
+                  >
+                    <LuX />
+                  </button>
+                </div>
+
+                <div className={styles.emailRow}>
+                  <input
+                    name="name"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="Your name *"
+                    required
+                    maxLength={100}
+                    autoComplete="name"
+                  />
+                  <input
+                    name="email"
+                    type="email"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                    placeholder="Your email *"
+                    required
+                    maxLength={254}
+                    autoComplete="email"
+                  />
+                </div>
+
+                <input
+                  name="company"
+                  value={senderCompany}
+                  onChange={(e) => setSenderCompany(e.target.value)}
+                  placeholder="Company / organisation (optional)"
+                  maxLength={200}
+                  autoComplete="organization"
+                />
+
+                <div className={styles.emailRow}>
+                  <select
+                    aria-label="Service"
+                    value={selectedService}
+                    onChange={(e) =>
+                      setSelectedService(e.target.value as ContactServiceValue)
+                    }
+                  >
+                    {SERVICE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Budget"
+                    value={selectedBudget}
+                    onChange={(e) =>
+                      setSelectedBudget(e.target.value as ContactBudgetValue)
+                    }
+                  >
+                    {BUDGET_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <textarea
+                  name="message"
+                  rows={3}
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  placeholder="Brief summary of your project *"
+                  required
+                  maxLength={5000}
+                />
+
+                {emailStatus === "error" && (
+                  <p className={styles.emailError}>{emailError}</p>
+                )}
+
+                {emailStatus === "draft" && (
+                  <p className={styles.emailDraft}>
+                    Direct email isn’t configured on this server yet.{" "}
+                    <a href={draftMailto}>Open prefilled email app ↗</a>
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className={styles.emailSubmit}
+                  disabled={emailStatus === "sending"}
+                >
+                  {emailStatus === "sending" ? (
+                    "Sending email…"
+                  ) : (
+                    <>
+                      <LuCheck aria-hidden="true" /> Send email to team
+                    </>
+                  )}
+                </button>
+              </form>
             )}
           </div>
 
-          <div className={styles.topics} aria-label="Suggested questions">
-            {topics.map((topic) => (
-              <button
-                key={topic}
-                type="button"
-                disabled={thinking}
-                onClick={() => void ask(topic)}
-              >
-                {topic}
-              </button>
-            ))}
-          </div>
+          {!emailOpen && (
+            <div className={styles.topics} aria-label="Suggested questions">
+              {topics.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  disabled={thinking}
+                  onClick={() => void ask(topic)}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className={styles.actions}>
-            <button type="button" onClick={handoff}>
-              Discuss with our team
+            <button
+              type="button"
+              onClick={() =>
+                emailOpen
+                  ? setEmailOpen(false)
+                  : openEmailComposer(messages, handoffBrief)
+              }
+            >
+              {emailOpen ? "Back to chat" : "Email our team"}
             </button>
             <button type="button" onClick={reset}>
               Reset chat

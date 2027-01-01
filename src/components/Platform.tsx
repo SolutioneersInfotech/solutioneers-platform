@@ -676,6 +676,7 @@ export default function Platform({
       <Chatbot
         open={chatOpen}
         onOpenChange={setChatOpen}
+        onlineContactAvailable={onlineContactAvailable}
         onEnquire={(message) => {
           setEnquiryMessage((previous) =>
             previous ? `${previous}\n\n${message}`.slice(0, 5000) : message,
