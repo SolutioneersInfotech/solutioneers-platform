@@ -1,0 +1,263 @@
+.launcherWrap {
+  width: fit-content;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+  position: relative;
+}
+
+.popover {
+  display: flex;
+  align-items: center;
+  max-width: min(320px, calc(100vw - 96px));
+  min-height: 44px;
+  border-radius: 999px;
+  background: rgba(18, 26, 21, 0.78);
+  border: 1px solid rgba(206, 250, 112, 0.34);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #edf4ea;
+  overflow: hidden;
+  animation: popoverIn 0.22s ease-out;
+}
+
+.popoverExpanded {
+  width: min(310px, calc(100vw - 96px));
+  border-color: rgba(206, 250, 112, 0.6);
+  background: rgba(18, 26, 21, 0.88);
+}
+
+.popoverPromptBtn {
+  border: 0;
+  background: none;
+  color: #f1f6ef;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0 8px 0 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--lime);
+    outline: none;
+  }
+}
+
+.noteBtn {
+  border: 0;
+  border-left: 1px solid rgba(206, 250, 112, 0.18);
+  background: none;
+  color: var(--lime);
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(206, 250, 112, 0.14);
+    outline: none;
+  }
+}
+
+.inlineForm {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding-left: 14px;
+  gap: 4px;
+}
+
+.inlineInput {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: #f1f6ef !important;
+  font-size: 16px !important;
+  line-height: 1.3;
+  margin: 0 !important;
+  padding: 10px 4px 10px 0 !important;
+  outline: none;
+
+  &::placeholder {
+    color: #9eac9c;
+  }
+}
+
+.inlineSend {
+  border: 0;
+  background: var(--lime);
+  color: #162014;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.15s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.04);
+  }
+
+  &:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+}
+
+.figurineBtn {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  width: 64px;
+  height: 64px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 4px;
+  }
+}
+
+.figurineFrame {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    #000 54%,
+    rgba(0, 0, 0, 0.82) 66%,
+    transparent 82%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    #000 54%,
+    rgba(0, 0, 0, 0.82) 66%,
+    transparent 82%
+  );
+}
+
+.figurineImg {
+  object-fit: cover;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+  user-select: none;
+}
+
+.nudgeAnim {
+  animation: solPlayfulBob 1.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@keyframes solPlayfulBob {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  22% {
+    transform: translateY(-7px) rotate(-7deg);
+  }
+  48% {
+    transform: translateY(-2px) rotate(6deg);
+  }
+  72% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@media (max-width: 500px) {
+  .launcherWrap {
+    gap: 8px;
+  }
+
+  .figurineBtn,
+  .figurineFrame {
+    width: 56px;
+    height: 56px;
+  }
+
+  .popover {
+    max-width: calc(100vw - 88px);
+  }
+
+  .popoverExpanded {
+    width: calc(100vw - 88px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudgeAnim,
+  .popover {
+    animation: none;
+  }
+
+  .figurineBtn,
+  .noteBtn,
+  .inlineSend {
+    transition: none;
+  }
+}

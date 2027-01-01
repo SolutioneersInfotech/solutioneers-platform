@@ -1,19 +1,55 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { LuArrowUpRight, LuCheck, LuMail, LuSend, LuX } from "react-icons/lu";
 import {
   chatTopics,
-  getSolFallbackReply,
   inferServiceFromMessages,
   solWelcomeMessage,
   type ContactBudgetValue,
   type ContactServiceValue,
-  type SolChatMessage,
+  type SolChatMessage as ChatMessage,
   type SolChatResponse,
 } from "@/lib/chatbot";
 import { SolAvatar } from "@/components/SolFigurine";
+import SolLauncher from "@/components/SolLauncher";
 import styles from "./Chatbot.module.scss";
+
+interface ChatSource {
+  title: string;
+  url: string;
+}
+
+function sanitizeSources(raw: unknown): ChatSource[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const safe: ChatSource[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const title =
+      typeof (item as { title?: unknown }).title === "string"
+        ? (item as { title: string }).title.trim().slice(0, 120)
+        : "";
+    const url =
+      typeof (item as { url?: unknown }).url === "string"
+        ? (item as { url: string }).url.trim()
+        : "";
+    if (
+      !title ||
+      !url.startsWith("/") ||
+      url.startsWith("//") ||
+      /^\/[\\]|[\r\n]/.test(url) ||
+      seen.has(url)
+    ) {
+      continue;
+    }
+    seen.add(url);
+    safe.push({ title, url });
+    if (safe.length >= 5) break;
+  }
+  return safe.length > 0 ? safe : undefined;
+}
 
 interface ChatbotProps {
   onEnquire: (message: string) => void;
@@ -50,13 +86,10 @@ export default function Chatbot({
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
 
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<SolChatMessage[]>([
-    solWelcomeMessage,
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([solWelcomeMessage]);
   const [topics, setTopics] = useState<string[]>(chatTopics);
   const [handoffBrief, setHandoffBrief] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
-  const [mode, setMode] = useState<"llm" | "guide">("llm");
 
   // In-chat email composer state
   const [emailOpen, setEmailOpen] = useState(false);
@@ -98,7 +131,10 @@ export default function Chatbot({
     launcherRef.current?.focus();
   }
 
-  function buildDefaultBrief(currentMessages: SolChatMessage[], brief?: string | null) {
+  function buildDefaultBrief(
+    currentMessages: ChatMessage[],
+    brief?: string | null,
+  ) {
     if (brief?.trim()) return brief.trim();
     const questions = currentMessages
       .filter((m) => m.role === "user")
@@ -110,11 +146,18 @@ export default function Chatbot({
   }
 
   function openEmailComposer(
-    currentMessages: SolChatMessage[] = messages,
+    currentMessages: ChatMessage[] = messages,
     brief: string | null = handoffBrief,
   ) {
-    setSelectedService(inferServiceFromMessages(currentMessages));
-    setEmailBody((prev) => prev.trim() || buildDefaultBrief(currentMessages, brief));
+    const start = currentMessages.findLastIndex(
+      (m) => m.role === "user" && m.text === "Plan my project",
+    );
+    setSelectedService(
+      inferServiceFromMessages(currentMessages.slice(Math.max(0, start))),
+    );
+    setEmailBody(
+      (prev) => prev.trim() || buildDefaultBrief(currentMessages, brief),
+    );
     setEmailStatus("idle");
     setEmailError("");
     setEmailOpen(true);
@@ -124,10 +167,15 @@ export default function Chatbot({
     const trimmed = question.trim().slice(0, 500);
     if (!trimmed || thinking) return;
 
-    const nextHistory: SolChatMessage[] = [
+    const nextHistory: ChatMessage[] = [
       ...messages.slice(-14),
       { role: "user", text: trimmed },
     ];
+    if (trimmed === "Plan my project") {
+      setHandoffBrief(null);
+      setEmailBody("");
+      setEmailOpen(false);
+    }
     setMessages(nextHistory);
     setInput("");
     setThinking(true);
@@ -136,38 +184,47 @@ export default function Chatbot({
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextHistory }),
+        body: JSON.stringify({
+          messages: nextHistory.map(({ role, text }) => ({ role, text })),
+        }),
       });
 
       const data = (await response.json()) as Partial<SolChatResponse>;
       if (typeof data.reply === "string" && data.reply.trim()) {
-        const updatedMessages: SolChatMessage[] = [
+        const sources = sanitizeSources(data.sources);
+        const updatedMessages: ChatMessage[] = [
           ...nextHistory.slice(-26),
-          { role: "assistant", text: data.reply.trim() },
+          {
+            role: "assistant",
+            text: data.reply.trim(),
+            ...(sources ? { sources } : {}),
+          },
         ];
         setMessages(updatedMessages);
-        if (data.suggestedTopics?.length) setTopics(data.suggestedTopics);
+        setTopics(
+          data.suggestedTopics?.length ? data.suggestedTopics : chatTopics,
+        );
         if (data.handoffBrief) setHandoffBrief(data.handoffBrief);
-        if (data.mode) setMode(data.mode);
         if (data.openEmailForm) {
-          openEmailComposer(
-            updatedMessages,
-            data.handoffBrief ?? handoffBrief,
-          );
+          openEmailComposer(updatedMessages, data.handoffBrief ?? handoffBrief);
         }
       } else {
         throw new Error("Unexpected response");
       }
     } catch {
-      const fallback = getSolFallbackReply(nextHistory);
-      const updatedMessages: SolChatMessage[] = [
+      const fallback: SolChatResponse = await import("@/lib/sol-guide")
+        .then(({ getSolFallbackReply }) => getSolFallbackReply(nextHistory))
+        .catch(() => ({
+          reply: "I couldn’t connect. Please try again.",
+          suggestedTopics: chatTopics,
+        }));
+      const updatedMessages: ChatMessage[] = [
         ...nextHistory.slice(-26),
         { role: "assistant", text: fallback.reply },
       ];
       setMessages(updatedMessages);
       if (fallback.suggestedTopics?.length) setTopics(fallback.suggestedTopics);
       if (fallback.handoffBrief) setHandoffBrief(fallback.handoffBrief);
-      setMode("guide");
       if (fallback.openEmailForm) {
         openEmailComposer(
           updatedMessages,
@@ -178,6 +235,11 @@ export default function Chatbot({
       setThinking(false);
       if (!emailOpen) inputRef.current?.focus();
     }
+  }
+
+  function handleInlinePromptSubmit(text: string) {
+    setOpen(true);
+    void ask(text);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -356,6 +418,23 @@ export default function Chatbot({
               >
                 <span>{message.role === "user" ? "You" : "Sol"}</span>
                 <p>{message.text}</p>
+                {message.role === "assistant" &&
+                  message.sources &&
+                  message.sources.length > 0 && (
+                    <div className={styles.sources} aria-label="Related links">
+                      {message.sources.map((source) => (
+                        <Link
+                          key={source.url}
+                          prefetch={false}
+                          href={source.url}
+                          className={styles.sourceLink}
+                        >
+                          {source.title}
+                          <LuArrowUpRight aria-hidden="true" />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
               </div>
             ))}
 
@@ -373,16 +452,13 @@ export default function Chatbot({
             {handoffBrief && !thinking && !emailOpen && (
               <div className={styles.briefCard}>
                 <strong>I put together a quick brief for us</strong>
-                <p>
-                  Want me to send this straight to the team so we can get
-                  started?
-                </p>
+                <p>Review the details before sending them to the team.</p>
                 <div className={styles.briefButtons}>
                   <button
                     type="button"
                     onClick={() => openEmailComposer(messages, handoffBrief)}
                   >
-                    <LuMail aria-hidden="true" /> Yes, email the team
+                    <LuMail aria-hidden="true" /> Review email
                   </button>
                   <button
                     type="button"
@@ -539,7 +615,7 @@ export default function Chatbot({
             >
               {emailOpen ? "Back to chat" : "Email our team"}
             </button>
-            <button type="button" onClick={reset}>
+            <button type="button" disabled={thinking} onClick={reset}>
               Reset chat
             </button>
           </div>
@@ -568,27 +644,23 @@ export default function Chatbot({
           </form>
 
           <p className={styles.note}>
-            {mode === "llm"
-              ? "Private 1-on-1 chat · stays right here in your tab"
-              : "Private 1-on-1 chat · stays right here in your tab"}
+            Messages go to our server and may use AI.{" "}
+            <Link href="/privacy" prefetch={false}>
+              Privacy
+            </Link>
           </p>
         </section>
       )}
 
-      <button
-        className={styles.launcher}
-        ref={launcherRef}
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-label={open ? "Close chat with Sol" : "Chat with Sol"}
-        aria-expanded={open}
-        aria-controls={open ? "solutioneers-chat" : undefined}
-        aria-haspopup="dialog"
-      >
-        <SolAvatar size={32} mood={open ? avatarMood : "idle"} />
-        <span className={styles.launcherLabel}>Hey, I’m Sol</span>
-        <i className={styles.onlineDot} aria-hidden="true" />
-      </button>
+      <SolLauncher
+        chatOpen={open}
+        thinking={thinking}
+        draft={input}
+        onDraftChange={setInput}
+        onToggleChat={() => (open ? close() : setOpen(true))}
+        onSubmitInline={handleInlinePromptSubmit}
+        launcherRef={launcherRef}
+      />
     </div>
   );
 }

@@ -97,9 +97,9 @@ export default function PrivacyPolicyPage() {
                 preference.
               </li>
               <li>
-                <strong>Automated Service Guide:</strong> Our on-site service
-                guide chatbot operates client-side to answer general questions
-                and does not transmit chat transcripts to external AI providers.
+                <strong>Automated Service Guide:</strong> Sol sends recent chat messages to our server to answer questions and prepare project briefs.
+                When enabled, Google Gemini or OpenAI may process those messages.
+                Please keep sensitive details out of chat. Sending an enquiry requires a separate action.
               </li>
               <li>
                 <strong>Hosting &amp; Server Logs:</strong> Our hosting and
