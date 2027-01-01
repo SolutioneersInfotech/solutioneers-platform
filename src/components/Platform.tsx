@@ -4,7 +4,7 @@ import Link from "next/link";
 import Chatbot from "@/components/Chatbot";
 import SiteHeader from "@/components/SiteHeader";
 import ScrollEffects from "@/components/ScrollEffects";
-import { SolHeroFigurine } from "@/components/SolFigurine";
+import { HeroSolStage } from "@/components/SolFigurine";
 import { serviceGroups } from "@/lib/offerings";
 import IndustryCarousel from "@/components/IndustryCarousel";
 import {
@@ -241,44 +241,7 @@ export default function Platform({
               AI-powered possibilities. Automation that moves you forward.
             </div>
           </div>
-          <div
-            className="hero-art"
-            role="img"
-            aria-label="Connected business ecosystem: foundations, brand, technology and growth"
-          >
-            <div className="art-grid" />
-            <div className="orbit one" />
-            <div className="orbit two" />
-            <div className="orbit three" />
-            <SolHeroFigurine onActivate={() => setChatOpen(true)} />
-            <div className="floating-label strategy">
-              <LuBuilding2 />
-              <span>
-                Start strong<small>Business foundations</small>
-              </span>
-              <LuCheck />
-            </div>
-            <div className="floating-label design">
-              <LuPalette />
-              <span>
-                Stand out<small>Brand & design</small>
-              </span>
-            </div>
-            <div className="floating-label technology">
-              <LuCodeXml />
-              <span>
-                Work smarter<small>AI & automation</small>
-              </span>
-              <LuCheck />
-            </div>
-            <div className="floating-label growth">
-              <LuChartNoAxesCombined />
-              <span>
-                Grow revenue<small>Growth, connected.</small>
-              </span>
-            </div>
-            <div className="art-caption">ONE PARTNER. EVERY STAGE.</div>
-          </div>
+          <HeroSolStage onActivate={() => setChatOpen(true)} />
         </section>
         <div className="capability-strip">
           <div className="shell">

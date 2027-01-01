@@ -1,6 +1,75 @@
+/* Energy beam overlay inside .hero-art connecting Sol to the active pointer */
+.beamLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.beamPath {
+  fill: none;
+  stroke: rgba(206, 250, 112, 0.72);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  filter: drop-shadow(0 0 8px rgba(206, 250, 112, 0.65));
+  animation: beamFlow 0.9s linear infinite;
+}
+
+.beamPulse {
+  fill: #cefa70;
+  filter: drop-shadow(0 0 8px rgba(206, 250, 112, 0.95));
+}
+
+/* Active highlight state for Hero floating-label pointer cards */
+.pointerCard {
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  z-index: 3;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease,
+    transform 0.35s ease;
+
+  &:hover {
+    border-color: rgba(206, 250, 112, 0.55);
+  }
+}
+
+.pointerActive {
+  border-color: var(--lime) !important;
+  background: linear-gradient(135deg, #2d3d25 0%, #1a241b 100%) !important;
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(206, 250, 112, 0.35),
+    0 0 28px rgba(206, 250, 112, 0.22) !important;
+  z-index: 5;
+}
+
+.stepBadge {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #151f13;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(206, 250, 112, 0.4);
+  animation: badgePop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Center Sol interactive figurine wrapper */
 .heroFigurine {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -18,14 +87,8 @@
     border-radius: 50%;
   }
 
-  &:hover .promptPill,
-  &:focus-visible .promptPill {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
   &:hover .aura {
-    opacity: 0.9;
+    opacity: 0.92;
     transform: scale(1.08);
   }
 }
@@ -38,6 +101,31 @@
   place-items: center;
   animation: solFloat 5.6s ease-in-out infinite;
   will-change: transform;
+}
+
+.poseLayer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pose_strategy {
+  transform: translate(-12px, -10px) rotate(-6deg) scale(1.02);
+}
+
+.pose_design {
+  transform: translate(12px, -6px) rotate(6deg) scale(1.02);
+}
+
+.pose_technology {
+  transform: translate(-12px, 8px) rotate(-5deg) scale(1.02);
+}
+
+.pose_growth {
+  transform: translate(12px, 6px) rotate(5deg) scale(1.05);
 }
 
 .tiltLayer {
@@ -55,20 +143,178 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(206, 250, 112, 0.24) 0%,
+    rgba(206, 250, 112, 0.26) 0%,
     rgba(138, 191, 56, 0.08) 52%,
     transparent 74%
   );
   filter: blur(18px);
   opacity: 0.72;
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* Checkpoint-specific bespoke visual animations around Sol */
+.fxLayer {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* 1. Start strong: Architectural blueprint frames locking in */
+.fxFoundation {
+  position: relative;
+  width: 248px;
+  height: 248px;
+
+  span {
+    position: absolute;
+    inset: 14px;
+    border: 2px solid rgba(206, 250, 112, 0.7);
+    border-radius: 28px;
+    box-shadow: 0 0 18px rgba(206, 250, 112, 0.25);
+    animation: blueprintLock 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  span:nth-child(2) {
+    inset: 2px;
+    border-style: dashed;
+    border-color: rgba(206, 250, 112, 0.45);
+    animation-delay: 0.35s;
+  }
+
+  span:nth-child(3) {
+    inset: 28px;
+    border-color: rgba(206, 250, 112, 0.85);
+    animation-delay: 0.7s;
+  }
+}
+
+/* 2. Stand out: Luminous prism halo & orbiting design sparks */
+.fxDesign {
+  position: relative;
+  width: 252px;
+  height: 252px;
+  animation: prismSpin 3.6s linear infinite;
+
+  span {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: #cefa70;
+    border-right-color: rgba(140, 211, 250, 0.9);
+    border-bottom-color: rgba(194, 175, 255, 0.85);
+    filter: drop-shadow(0 0 12px rgba(206, 250, 112, 0.55));
+  }
+
+  i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #cefa70;
+    box-shadow: 0 0 14px #cefa70;
+  }
+
+  i:nth-child(2) {
+    top: 3px;
+    left: 50%;
+  }
+  i:nth-child(3) {
+    right: 5px;
+    top: 50%;
+    background: #8cd3fa;
+    box-shadow: 0 0 14px #8cd3fa;
+  }
+  i:nth-child(4) {
+    bottom: 5px;
+    left: 50%;
+    background: #c2afff;
+    box-shadow: 0 0 14px #c2afff;
+  }
+}
+
+/* 3. Work smarter: AI neural radar sweep + pulsing nodes */
+.fxTech {
+  position: relative;
+  width: 252px;
+  height: 252px;
+
+  span {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      rgba(206, 250, 112, 0.55) 0deg,
+      rgba(206, 250, 112, 0) 85deg,
+      transparent 360deg
+    );
+    -webkit-mask-image: radial-gradient(
+      circle,
+      transparent 54%,
+      #000 56%,
+      #000 100%
+    );
+    mask-image: radial-gradient(circle, transparent 54%, #000 56%, #000 100%);
+    animation: radarSweep 1.5s linear infinite;
+  }
+
+  i {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(206, 250, 112, 0.65);
+    animation: neuralPulse 1.4s ease-out infinite;
+  }
+}
+
+/* 4. Grow revenue: Ascending momentum bars + upward surge */
+.fxGrowth {
+  position: relative;
+  width: 244px;
+  height: 244px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 14px;
+
+  span {
+    width: 11px;
+    border-radius: 999px;
+    background: linear-gradient(to top, rgba(206, 250, 112, 0.16), #cefa70);
+    box-shadow: 0 0 16px rgba(206, 250, 112, 0.65);
+    transform-origin: bottom center;
+    animation: revenueBar 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  span:nth-child(1) {
+    height: 54px;
+    animation-delay: 0s;
+  }
+  span:nth-child(2) {
+    height: 86px;
+    animation-delay: 0.14s;
+  }
+  span:nth-child(3) {
+    height: 120px;
+    animation-delay: 0.28s;
+  }
+  span:nth-child(4) {
+    height: 156px;
+    animation-delay: 0.42s;
+  }
 }
 
 .imageFrame {
   position: relative;
-  width: 224px;
-  height: 224px;
+  z-index: 1;
+  width: 216px;
+  height: 216px;
   border-radius: 50%;
   overflow: hidden;
   -webkit-mask-image: radial-gradient(
@@ -92,29 +338,39 @@
   pointer-events: none;
 }
 
-.promptPill {
+.calloutDock {
   position: absolute;
-  top: -18px;
+  bottom: -26px;
   left: 50%;
-  z-index: 5;
-  transform: translate(-50%, 4px);
-  white-space: nowrap;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(20, 28, 23, 0.96);
-  border: 1px solid rgba(206, 250, 112, 0.45);
-  color: #f1f7ef;
+  z-index: 6;
+  transform: translateX(-50%);
+  width: min(410px, 96%);
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: rgba(18, 26, 21, 0.94);
+  border: 1px solid rgba(206, 250, 112, 0.38);
+  color: #edf4ea;
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  opacity: 0.96;
-  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  animation: calloutIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  strong {
+    color: var(--lime);
+    font-weight: 600;
+    margin-right: 6px;
+  }
 
   span {
     color: var(--lime);
-    margin-left: 4px;
+    margin-left: 5px;
+  }
+
+  &:hover {
+    border-color: var(--lime);
   }
 }
 
@@ -131,6 +387,37 @@
     font-style: normal;
     font-weight: 600;
   }
+}
+
+/* 4-checkpoint progress dots beneath Sol */
+.checkpointDots {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(206, 250, 112, 0.4);
+  background: rgba(206, 250, 112, 0.14);
+  transition: width 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+
+  &:hover {
+    border-color: var(--lime);
+  }
+}
+
+.dotActive {
+  width: 24px;
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 10px rgba(206, 250, 112, 0.55);
 }
 
 /* Mini animated SVG avatar for chat launcher & header */
@@ -170,7 +457,97 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-9px);
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes beamFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes blueprintLock {
+  0% {
+    transform: scale(0.84) rotate(0deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.06) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+@keyframes prismSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes neuralPulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+
+@keyframes revenueBar {
+  0% {
+    transform: scaleY(0.25);
+    opacity: 0.3;
+  }
+  55% {
+    transform: scaleY(1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scaleY(0.85);
+    opacity: 0.5;
+  }
+}
+
+@keyframes badgePop {
+  from {
+    transform: scale(0.75) translateY(4px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes calloutIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }
 
@@ -206,30 +583,37 @@
 
 @media (max-width: 500px) {
   .stage {
-    width: 184px;
-    height: 184px;
-  }
-
-  .imageFrame {
     width: 180px;
     height: 180px;
   }
 
-  .promptPill {
+  .imageFrame {
+    width: 174px;
+    height: 174px;
+  }
+
+  .calloutDock {
     font-size: 11px;
-    padding: 5px 10px;
-    top: -14px;
+    padding: 7px 11px;
+    bottom: -10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stage,
+  .beamPath,
+  .fxFoundation span,
+  .fxDesign,
+  .fxTech span,
+  .fxTech i,
+  .fxGrowth span,
   .avatarSpark,
   .avatarEyes {
     animation: none;
   }
 
-  .tiltLayer {
+  .tiltLayer,
+  .poseLayer {
     transform: none !important;
   }
 }
