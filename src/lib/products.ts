@@ -37,7 +37,8 @@ export const products: ProductItem[] = [
     description:
       "WhatsApp-first business automation, customer engagement, and order workflows.",
     logo: "/logos/bizwapp.svg",
-    url: process.env.NEXT_PUBLIC_BIZWAPP_URL,
+    url: process.env.NEXT_PUBLIC_BIZWAPP_URL || "https://www.bizwapp.com/",
+    launched: true,
   },
   {
     name: "TradeAstra",
@@ -54,7 +55,8 @@ export const products: ProductItem[] = [
     description:
       "AI-powered voice and telephony assistants for responsive customer support.",
     logo: "/logos/teleai.svg",
-    url: process.env.NEXT_PUBLIC_TELEAI_URL,
+    url: process.env.NEXT_PUBLIC_TELEAI_URL || "https://teleai.solutioneers.in/",
+    launched: true,
   },
   {
     name: "Solutioneers MarketPlace",
@@ -63,7 +65,10 @@ export const products: ProductItem[] = [
     description:
       "Curated digital solutions, integrations, and software tools for growing teams.",
     logo: "/logos/marketplace.svg",
-    url: process.env.NEXT_PUBLIC_MARKETPLACE_URL,
+    url:
+      process.env.NEXT_PUBLIC_MARKETPLACE_URL ||
+      "https://marketplace.solutioneers.in/",
+    launched: true,
   },
 ].map((p) => ({
   ...p,
