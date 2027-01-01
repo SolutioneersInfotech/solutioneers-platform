@@ -46,7 +46,11 @@ export const products: ProductItem[] = [
     color: "purple" as const,
     description:
       "Intelligent trading workflows, analytics, and operational automation.",
-    url: process.env.NEXT_PUBLIC_TRADEASTRA_URL,
+    logo: "/logos/tradeastra.svg",
+    url:
+      process.env.NEXT_PUBLIC_TRADEASTRA_URL ||
+      "https://tradeastra.solutioneers.in/",
+    launched: true,
   },
   {
     name: "TeleAI",
