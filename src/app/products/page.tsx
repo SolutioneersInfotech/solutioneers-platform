@@ -60,45 +60,47 @@ export default function ProductsPage() {
                   </span>
                 ) : null}
 
-                <div className={styles.header}>
-                  <span aria-hidden="true" className={styles.logoBadge}>
-                    {p.logo ? (
-                      <Image
-                        src={p.logo}
-                        alt=""
-                        width={26}
-                        height={26}
-                        className={styles.logoImg}
-                      />
-                    ) : (
-                      p.initial
-                    )}
-                  </span>
-                  <div>
-                    <h2 className={styles.title}>{p.name}</h2>
-                    {p.launched ? (
-                      <span className={styles.status}>Live Product</span>
-                    ) : null}
+                <div className={styles.content}>
+                  <div className={styles.header}>
+                    <span aria-hidden="true" className={styles.logoBadge}>
+                      {p.logo ? (
+                        <Image
+                          src={p.logo}
+                          alt=""
+                          width={26}
+                          height={26}
+                          className={styles.logoImg}
+                        />
+                      ) : (
+                        p.initial
+                      )}
+                    </span>
+                    <div>
+                      <h2 className={styles.title}>{p.name}</h2>
+                      {p.launched ? (
+                        <span className={styles.status}>Live Product</span>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
 
-                <p className={styles.description}>{p.description}</p>
+                  <p className={styles.description}>{p.description}</p>
 
-                <div className={styles.footer}>
-                  {p.url ? (
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.cta}
-                    >
-                      Visit product <LuArrowUpRight aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <Link href={enquireHref} className={styles.cta}>
-                      Enquire <LuArrowUpRight aria-hidden="true" />
-                    </Link>
-                  )}
+                  <div className={styles.footer}>
+                    {p.url ? (
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.cta}
+                      >
+                        Visit product <LuArrowUpRight aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link href={enquireHref} className={styles.cta}>
+                        Enquire <LuArrowUpRight aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </article>
             );

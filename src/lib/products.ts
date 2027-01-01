@@ -34,7 +34,7 @@ export const products: ProductItem[] = [
     url: process.env.NEXT_PUBLIC_QRASTRA_URL || "https://qrastra.solutioneers.in/",
     launched: true,
     image: "/products/qrastra.png",
-    imagePosition: "top center",
+    imagePosition: "right center",
   },
   {
     name: "Bizwapp",
@@ -46,7 +46,7 @@ export const products: ProductItem[] = [
     url: process.env.NEXT_PUBLIC_BIZWAPP_URL || "https://www.bizwapp.com/",
     launched: true,
     image: "/products/bizwapp.png",
-    imagePosition: "top center",
+    imagePosition: "right top",
   },
   {
     name: "TradeAstra",
@@ -72,11 +72,11 @@ export const products: ProductItem[] = [
     url: process.env.NEXT_PUBLIC_TELEAI_URL || "https://teleai.solutioneers.in/",
     launched: true,
     image: "/products/teleai.png",
-    imagePosition: "top center",
+    imagePosition: "right top",
   },
   {
-    name: "Solutioneers MarketPlace",
-    initial: "S",
+    name: "Marketplace",
+    initial: "M",
     color: "orange" as const,
     description:
       "Curated digital solutions, integrations, and software tools for growing teams.",
@@ -86,7 +86,7 @@ export const products: ProductItem[] = [
       "https://marketplace.solutioneers.in/",
     launched: true,
     image: "/products/marketplace.png",
-    imagePosition: "top center",
+    imagePosition: "right top",
   },
 ].map((p) => ({
   ...p,

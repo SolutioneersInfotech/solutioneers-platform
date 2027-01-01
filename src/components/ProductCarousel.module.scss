@@ -40,11 +40,11 @@
 }
 
 .trackLeft {
-  animation: marqueeLeft 38s linear infinite;
+  animation: marqueeLeft 52s linear infinite;
 }
 
 .trackRight {
-  animation: marqueeRight 38s linear infinite;
+  animation: marqueeRight 52s linear infinite;
 }
 
 @keyframes marqueeLeft {
@@ -76,17 +76,16 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  flex: 0 0 260px;
-  width: 260px;
+  flex: 0 0 390px;
+  width: 390px;
   height: 196px;
-  padding: 16px;
+  padding: 16px 18px;
   border-radius: 10px;
   border: 1px solid rgba(186, 237, 132, 0.22);
-  background: linear-gradient(160deg, #1a211d 0%, #131815 100%);
+  background: #131815;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover,
@@ -96,9 +95,7 @@
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 
     .cardMedia img {
-      opacity: 0.44;
-      filter: blur(0.4px) saturate(0.95) contrast(1.05);
-      transform: scale(1.05);
+      transform: scale(1.04);
     }
   }
 }
@@ -111,28 +108,57 @@
   overflow: hidden;
 
   img {
-    opacity: 0.3;
-    filter: blur(1.4px) saturate(0.85) contrast(1.04);
-    transform: scale(1.02);
-    transition: transform 0.45s ease, opacity 0.25s ease, filter 0.3s ease;
+    transition: transform 0.45s ease;
   }
 
+  /* Subtle frosted blur on the left half only so text stays crisp
+     while the right half of the screenshot stays sharp and clear. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 58%;
+    z-index: 1;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0%,
+      #000 72%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, #000 0%, #000 72%, transparent 100%);
+  }
+
+  /* Dark contrast overlay confined to the first half, feathering smoothly
+     to fully transparent so at least the right half of the image is clear. */
   &::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: linear-gradient(
-      160deg,
-      rgba(13, 19, 16, 0.92) 0%,
-      rgba(15, 22, 18, 0.74) 50%,
-      rgba(10, 15, 13, 0.93) 100%
+      to right,
+      rgba(13, 19, 16, 0.96) 0%,
+      rgba(13, 19, 16, 0.94) 44%,
+      rgba(13, 19, 16, 0.6) 54%,
+      rgba(13, 19, 16, 0) 66%
     );
   }
 }
 
-.cardHeader {
+.cardContent {
   position: relative;
-  z-index: 1;
+  z-index: 3;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardHeader {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -259,8 +285,12 @@
   }
 
   .card {
-    flex: 0 0 235px;
-    width: 235px;
+    flex: 0 0 min(352px, calc(100vw - 48px));
+    width: min(352px, calc(100vw - 48px));
+  }
+
+  .cardContent {
+    width: 58%;
   }
 }
 
