@@ -1,6 +1,7 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { LuArrowUpRight, LuAudioLines } from "react-icons/lu";
+import { LuArrowUpRight } from "react-icons/lu";
 import { products, type ProductItem } from "@/lib/products";
 import styles from "./ProductCarousel.module.scss";
 
@@ -17,7 +18,17 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
     <article className={styles.card} key={`${keyPrefix}-${p.name}`}>
       <div className={styles.cardHeader}>
         <span className={styles.logoBadge} aria-hidden="true">
-          {p.name === "TeleAI" ? <LuAudioLines /> : p.initial}
+          {p.logo ? (
+            <Image
+              src={p.logo}
+              alt=""
+              width={24}
+              height={24}
+              className={styles.logoImg}
+            />
+          ) : (
+            p.initial
+          )}
         </span>
         <div className={styles.titleWrap}>
           <h3 className={styles.title}>{p.name}</h3>

@@ -3,6 +3,7 @@ export interface ProductItem {
   initial: string;
   color: "green" | "purple" | "blue" | "orange";
   description: string;
+  logo?: string;
   url?: string;
   launched?: boolean;
 }
@@ -15,6 +16,7 @@ export const products: ProductItem[] = [
     color: "green" as const,
     description:
       "Browser-local document tools for PDFs, conversions, and privacy-first file workflows.",
+    logo: "/logos/docastra.svg",
     url: process.env.NEXT_PUBLIC_DOCASTRA_URL || "https://docastra.solutioneers.in/",
     launched: true,
   },
@@ -24,6 +26,7 @@ export const products: ProductItem[] = [
     color: "blue" as const,
     description:
       "Fast QR code generator and smart link utilities for businesses and campaigns.",
+    logo: "/logos/qrastra.svg",
     url: process.env.NEXT_PUBLIC_QRASTRA_URL || "https://qrastra.solutioneers.in/",
     launched: true,
   },
@@ -33,6 +36,7 @@ export const products: ProductItem[] = [
     color: "green" as const,
     description:
       "WhatsApp-first business automation, customer engagement, and order workflows.",
+    logo: "/logos/bizwapp.svg",
     url: process.env.NEXT_PUBLIC_BIZWAPP_URL,
   },
   {
@@ -49,6 +53,7 @@ export const products: ProductItem[] = [
     color: "blue" as const,
     description:
       "AI-powered voice and telephony assistants for responsive customer support.",
+    logo: "/logos/teleai.svg",
     url: process.env.NEXT_PUBLIC_TELEAI_URL,
   },
   {
@@ -57,6 +62,7 @@ export const products: ProductItem[] = [
     color: "orange" as const,
     description:
       "Curated digital solutions, integrations, and software tools for growing teams.",
+    logo: "/logos/marketplace.svg",
     url: process.env.NEXT_PUBLIC_MARKETPLACE_URL,
   },
 ].map((p) => ({

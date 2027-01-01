@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { LuArrowUpRight, LuAudioLines } from "react-icons/lu";
+import { LuArrowUpRight } from "react-icons/lu";
 import SiteHeader from "@/components/SiteHeader";
 import SubpageFooter from "@/components/SubpageFooter";
 import ScrollEffects from "@/components/ScrollEffects";
@@ -75,13 +76,25 @@ export default function ProductsPage() {
                       alignItems: "center",
                       justifyContent: "center",
                       fontWeight: 700,
-                      background: "rgba(186, 237, 132, 0.14)",
+                      background: "rgba(186, 237, 132, 0.12)",
                       color: "#baed84",
-                      border: "1px solid rgba(186, 237, 132, 0.3)",
+                      border: "1px solid rgba(186, 237, 132, 0.28)",
                       flexShrink: 0,
+                      padding: "6px",
+                      overflow: "hidden",
                     }}
                   >
-                    {p.name === "TeleAI" ? <LuAudioLines /> : p.initial}
+                    {p.logo ? (
+                      <Image
+                        src={p.logo}
+                        alt=""
+                        width={26}
+                        height={26}
+                        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                      />
+                    ) : (
+                      p.initial
+                    )}
                   </span>
                   <div>
                     <h2 style={{ margin: 0, fontSize: "1.125rem", color: "#f2f7f0" }}>

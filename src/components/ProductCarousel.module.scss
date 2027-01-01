@@ -100,8 +100,8 @@
 }
 
 .logoBadge {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
@@ -109,9 +109,17 @@
   font-weight: 700;
   font-size: 0.95rem;
   flex-shrink: 0;
-  background: rgba(186, 237, 132, 0.14);
+  background: rgba(186, 237, 132, 0.12);
   color: #baed84;
-  border: 1px solid rgba(186, 237, 132, 0.3);
+  border: 1px solid rgba(186, 237, 132, 0.28);
+  overflow: hidden;
+  padding: 5px;
+}
+
+.logoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .titleWrap {
