@@ -6,6 +6,8 @@ export interface ProductItem {
   logo?: string;
   url?: string;
   launched?: boolean;
+  image?: string;
+  imagePosition?: string;
 }
 
 // Prioritize publicly launched products; configure optional destinations via .env.local.
@@ -19,6 +21,8 @@ export const products: ProductItem[] = [
     logo: "/logos/docastra.svg",
     url: process.env.NEXT_PUBLIC_DOCASTRA_URL || "https://docastra.solutioneers.in/",
     launched: true,
+    image: "/products/docastra.png",
+    imagePosition: "top center",
   },
   {
     name: "QRAstra",
@@ -29,6 +33,8 @@ export const products: ProductItem[] = [
     logo: "/logos/qrastra.svg",
     url: process.env.NEXT_PUBLIC_QRASTRA_URL || "https://qrastra.solutioneers.in/",
     launched: true,
+    image: "/products/qrastra.png",
+    imagePosition: "top center",
   },
   {
     name: "Bizwapp",
@@ -39,6 +45,8 @@ export const products: ProductItem[] = [
     logo: "/logos/bizwapp.svg",
     url: process.env.NEXT_PUBLIC_BIZWAPP_URL || "https://www.bizwapp.com/",
     launched: true,
+    image: "/products/bizwapp.png",
+    imagePosition: "top center",
   },
   {
     name: "TradeAstra",
@@ -51,6 +59,8 @@ export const products: ProductItem[] = [
       process.env.NEXT_PUBLIC_TRADEASTRA_URL ||
       "https://tradeastra.solutioneers.in/",
     launched: true,
+    image: "/products/tradeastra.png",
+    imagePosition: "center",
   },
   {
     name: "TeleAI",
@@ -61,6 +71,8 @@ export const products: ProductItem[] = [
     logo: "/logos/teleai.svg",
     url: process.env.NEXT_PUBLIC_TELEAI_URL || "https://teleai.solutioneers.in/",
     launched: true,
+    image: "/products/teleai.png",
+    imagePosition: "top center",
   },
   {
     name: "Solutioneers MarketPlace",
@@ -73,6 +85,8 @@ export const products: ProductItem[] = [
       process.env.NEXT_PUBLIC_MARKETPLACE_URL ||
       "https://marketplace.solutioneers.in/",
     launched: true,
+    image: "/products/marketplace.png",
+    imagePosition: "top center",
   },
 ].map((p) => ({
   ...p,
