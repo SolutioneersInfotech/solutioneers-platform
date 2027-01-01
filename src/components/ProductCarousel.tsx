@@ -22,7 +22,7 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
             src={p.image}
             alt=""
             fill
-            sizes="260px"
+            sizes="390px"
             style={{
               objectFit: "cover",
               objectPosition: p.imagePosition || "top center",
@@ -30,50 +30,52 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
           />
         </span>
       ) : null}
-      <div className={styles.cardHeader}>
-        <span className={styles.logoBadge} aria-hidden="true">
-          {p.logo ? (
-            <Image
-              src={p.logo}
-              alt=""
-              width={24}
-              height={24}
-              className={styles.logoImg}
-            />
-          ) : (
-            p.initial
-          )}
-        </span>
-        <div className={styles.titleWrap}>
-          <h3 className={styles.title}>{p.name}</h3>
+      <div className={styles.cardContent}>
+        <div className={styles.cardHeader}>
+          <span className={styles.logoBadge} aria-hidden="true">
+            {p.logo ? (
+              <Image
+                src={p.logo}
+                alt=""
+                width={24}
+                height={24}
+                className={styles.logoImg}
+              />
+            ) : (
+              p.initial
+            )}
+          </span>
+          <div className={styles.titleWrap}>
+            <h3 className={styles.title}>{p.name}</h3>
+          </div>
         </div>
+        <p className={styles.description}>{p.description}</p>
+        {p.url ? (
+          <a
+            className={styles.cta}
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={isHidden ? -1 : undefined}
+          >
+            Visit product <LuArrowUpRight aria-hidden="true" />
+          </a>
+        ) : (
+          <Link
+            className={styles.cta}
+            href="/#contact"
+            tabIndex={isHidden ? -1 : undefined}
+            onClick={(e) => {
+              if (onEnquire) {
+                e.preventDefault();
+                onEnquire(p);
+              }
+            }}
+          >
+            Enquire <LuArrowUpRight aria-hidden="true" />
+          </Link>
+        )}
       </div>
-      <p className={styles.description}>{p.description}</p>
-      {p.url ? (
-        <a
-          className={styles.cta}
-          href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          tabIndex={isHidden ? -1 : undefined}
-        >
-          Visit product <LuArrowUpRight aria-hidden="true" />
-        </a>
-      ) : (
-        <Link
-          className={styles.cta}
-          href="/#contact"
-          tabIndex={isHidden ? -1 : undefined}
-          onClick={(e) => {
-            if (onEnquire) {
-              e.preventDefault();
-              onEnquire(p);
-            }
-          }}
-        >
-          Enquire <LuArrowUpRight aria-hidden="true" />
-        </Link>
-      )}
     </article>
   );
 
