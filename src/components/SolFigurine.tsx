@@ -1,11 +1,102 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Image from "next/image";
+import {
+  LuBuilding2,
+  LuChartNoAxesCombined,
+  LuCheck,
+  LuCodeXml,
+  LuPalette,
+} from "react-icons/lu";
 import styles from "./SolFigurine.module.scss";
 
-export function SolHeroFigurine({ onActivate }: { onActivate: () => void }) {
+type CheckpointKey = "strategy" | "design" | "technology" | "growth";
+
+interface HeroCheckpoint {
+  key: CheckpointKey;
+  step: string;
+  label: string;
+  sublabel: string;
+  explanation: string;
+  hasCheck?: boolean;
+  beamTo: { x: number; y: number };
+}
+
+const CHECKPOINTS: HeroCheckpoint[] = [
+  {
+    key: "strategy",
+    step: "Step 01",
+    label: "Start strong",
+    sublabel: "Business foundations",
+    explanation:
+      "Register LLP, Pvt. Ltd. or NGO & set up compliant foundations.",
+    hasCheck: true,
+    beamTo: { x: 110, y: 74 },
+  },
+  {
+    key: "design",
+    step: "Step 02",
+    label: "Stand out",
+    sublabel: "Brand & design",
+    explanation:
+      "Craft bold brand identity, UI/UX & conversion-ready web experiences.",
+    beamTo: { x: 430, y: 174 },
+  },
+  {
+    key: "technology",
+    step: "Step 03",
+    label: "Work smarter",
+    sublabel: "AI & automation",
+    explanation:
+      "Deploy AI agents, WhatsApp workflows & custom ERP/CRM systems.",
+    hasCheck: true,
+    beamTo: { x: 100, y: 344 },
+  },
+  {
+    key: "growth",
+    step: "Step 04",
+    label: "Grow revenue",
+    sublabel: "Growth, connected.",
+    explanation:
+      "Connect SEO, campaigns & CRM to turn traffic into steady revenue.",
+    beamTo: { x: 420, y: 410 },
+  },
+];
+
+const ACTIVE_MS = 3800;
+const SLEEP_MS = 3000;
+
+export function HeroSolStage({ onActivate }: { onActivate: () => void }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [paused, setPaused] = useState(false);
+  // phase: "sleep" (3s calm rest) -> "active" (3.8s checkpoint animation)
+  const [phase, setPhase] = useState<"sleep" | "active">("sleep");
+  const [stepIndex, setStepIndex] = useState(0);
+
+  useEffect(() => {
+    if (paused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const delay = phase === "sleep" ? SLEEP_MS : ACTIVE_MS;
+    const timer = window.setTimeout(() => {
+      if (phase === "sleep") {
+        setPhase("active");
+      } else {
+        setPhase("sleep");
+        setStepIndex((prev) => (prev + 1) % CHECKPOINTS.length);
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [phase, stepIndex, paused]);
+
+  const activeCheckpoint = phase === "active" ? CHECKPOINTS[stepIndex] : null;
 
   function handleMouseMove(event: MouseEvent<HTMLButtonElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -17,44 +108,203 @@ export function SolHeroFigurine({ onActivate }: { onActivate: () => void }) {
     });
   }
 
+  function jumpToCheckpoint(index: number) {
+    setStepIndex(index);
+    setPhase("active");
+  }
+
+  const icons: Record<CheckpointKey, typeof LuBuilding2> = {
+    strategy: LuBuilding2,
+    design: LuPalette,
+    technology: LuCodeXml,
+    growth: LuChartNoAxesCombined,
+  };
+
   return (
-    <button
-      type="button"
-      className={styles.heroFigurine}
-      onClick={onActivate}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-      aria-label="Chat with Sol, Solutioneers AI Growth Architect"
+    <div
+      className="hero-art"
+      role="region"
+      aria-label="Connected business ecosystem: foundations, brand, technology and growth"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
-      <span className={styles.promptPill} aria-hidden="true">
-        Got an idea? Let&apos;s scope it<span>→</span>
-      </span>
+      <div className="art-grid" />
+      <div className="orbit one" />
+      <div className="orbit two" />
+      <div className="orbit three" />
 
-      <span className={styles.stage}>
-        <span className={styles.aura} aria-hidden="true" />
-        <span
-          className={styles.tiltLayer}
-          style={{
-            transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-          }}
+      {/* Animated energy connector ray from Sol to the active pointer */}
+      {activeCheckpoint && (
+        <svg
+          className={styles.beamLayer}
+          viewBox="0 0 520 480"
+          preserveAspectRatio="none"
+          aria-hidden="true"
         >
-          <span className={styles.imageFrame}>
-            <Image
-              src="/sol-figurine.webp"
-              alt="Sol — Solutioneers AI Growth Architect"
-              fill
-              priority
-              sizes="224px"
-              className={styles.figurineImg}
-            />
-          </span>
-        </span>
-      </span>
+          <path
+            className={styles.beamPath}
+            d={`M 260 232 Q ${(260 + activeCheckpoint.beamTo.x) / 2} ${
+              (232 + activeCheckpoint.beamTo.y) / 2 - 22
+            } ${activeCheckpoint.beamTo.x} ${activeCheckpoint.beamTo.y}`}
+          />
+          <circle
+            className={styles.beamPulse}
+            cx={activeCheckpoint.beamTo.x}
+            cy={activeCheckpoint.beamTo.y}
+            r="4.5"
+          />
+        </svg>
+      )}
 
-      <span className={styles.tagline}>
-        ideas into <em>impact</em>
-      </span>
-    </button>
+      {/* Interactive Sol centerpiece */}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <button
+          type="button"
+          className={styles.heroFigurine}
+          onClick={onActivate}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+          aria-label="Chat with Sol, Solutioneers AI Growth Architect"
+        >
+          <span className={styles.stage}>
+            <span
+              className={`${styles.poseLayer} ${
+                activeCheckpoint ? styles[`pose_${activeCheckpoint.key}`] : ""
+              }`}
+            >
+              <span className={styles.aura} aria-hidden="true" />
+
+              {/* Checkpoint-specific animation effect */}
+              {activeCheckpoint && (
+                <span className={styles.fxLayer} aria-hidden="true">
+                  {activeCheckpoint.key === "strategy" && (
+                    <span className={styles.fxFoundation}>
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  )}
+                  {activeCheckpoint.key === "design" && (
+                    <span className={styles.fxDesign}>
+                      <span />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
+                  {activeCheckpoint.key === "technology" && (
+                    <span className={styles.fxTech}>
+                      <span />
+                      <i />
+                    </span>
+                  )}
+                  {activeCheckpoint.key === "growth" && (
+                    <span className={styles.fxGrowth}>
+                      <span />
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  )}
+                </span>
+              )}
+
+              <span
+                className={styles.tiltLayer}
+                style={{
+                  transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                }}
+              >
+                <span className={styles.imageFrame}>
+                  <Image
+                    src="/sol-figurine.webp"
+                    alt="Sol — Solutioneers AI Growth Architect"
+                    fill
+                    priority
+                    sizes="216px"
+                    className={styles.figurineImg}
+                  />
+                </span>
+              </span>
+            </span>
+          </span>
+
+          <span className={styles.tagline}>
+            ideas into <em>impact</em>
+          </span>
+        </button>
+
+        {/* Checkpoint selector dots */}
+        <div
+          className={styles.checkpointDots}
+          role="tablist"
+          aria-label="Sol ecosystem checkpoints"
+        >
+          {CHECKPOINTS.map((cp, index) => {
+            const isCurrent = activeCheckpoint?.key === cp.key;
+            return (
+              <button
+                key={cp.key}
+                type="button"
+                role="tab"
+                aria-selected={isCurrent}
+                aria-label={`${cp.step}: ${cp.label}`}
+                className={`${styles.dot} ${isCurrent ? styles.dotActive : ""}`}
+                onClick={() => jumpToCheckpoint(index)}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* The 4 ecosystem pointer cards synchronized with Sol */}
+      {CHECKPOINTS.map((cp, index) => {
+        const Icon = icons[cp.key];
+        const isCurrent = activeCheckpoint?.key === cp.key;
+        return (
+          <button
+            key={cp.key}
+            type="button"
+            className={`floating-label ${cp.key} ${styles.pointerCard} ${
+              isCurrent ? styles.pointerActive : ""
+            }`}
+            onClick={() => jumpToCheckpoint(index)}
+            aria-pressed={isCurrent}
+          >
+            {isCurrent && <span className={styles.stepBadge}>{cp.step}</span>}
+            <Icon aria-hidden="true" />
+            <span>
+              {cp.label}
+              <small>{cp.sublabel}</small>
+            </span>
+            {cp.hasCheck && <LuCheck aria-hidden="true" />}
+          </button>
+        );
+      })}
+
+      {/* Bottom explanation dock — never overlaps Sol's face or any pointer card */}
+      <button
+        key={activeCheckpoint ? activeCheckpoint.key : "idle"}
+        type="button"
+        className={styles.calloutDock}
+        onClick={onActivate}
+        aria-live="polite"
+      >
+        {activeCheckpoint ? (
+          <>
+            <strong>
+              {activeCheckpoint.step} · {activeCheckpoint.label}:
+            </strong>
+            {activeCheckpoint.explanation}
+          </>
+        ) : (
+          <>
+            <strong>Sol:</strong>Got an idea? Click to scope it with AI
+            <span>→</span>
+          </>
+        )}
+      </button>
+    </div>
   );
 }
 
@@ -77,14 +327,17 @@ export function SolAvatar({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Hovering Solutioneers spark halo */}
-        <g className={styles.avatarSpark} stroke="#cefa70" strokeWidth="2.4" strokeLinecap="round">
+        <g
+          className={styles.avatarSpark}
+          stroke="#cefa70"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        >
           <line x1="24" y1="3" x2="24" y2="11" />
           <line x1="20.5" y1="5" x2="27.5" y2="9" />
           <line x1="27.5" y1="5" x2="20.5" y2="9" />
         </g>
 
-        {/* Capsule body */}
         <rect
           x="10"
           y="14"
@@ -96,7 +349,6 @@ export function SolAvatar({
           strokeWidth="1.5"
         />
 
-        {/* Glossy visor */}
         <rect
           x="14"
           y="19"
@@ -108,22 +360,37 @@ export function SolAvatar({
           strokeWidth="1"
         />
 
-        {/* Expressive lime eyes */}
         <g className={styles.avatarEyes}>
-          <rect x="18.2" y="22.4" width="3.6" height="5.2" rx="1.8" fill="#cefa70" />
-          <rect x="26.2" y="22.4" width="3.6" height="5.2" rx="1.8" fill="#cefa70" />
+          <rect
+            x="18.2"
+            y="22.4"
+            width="3.6"
+            height="5.2"
+            rx="1.8"
+            fill="#cefa70"
+          />
+          <rect
+            x="26.2"
+            y="22.4"
+            width="3.6"
+            height="5.2"
+            rx="1.8"
+            fill="#cefa70"
+          />
         </g>
 
-        {/* Friendly smile */}
         <path
-          d={mood === "happy" ? "M21 29.3 Q24 32.3 27 29.3" : "M21.8 29.6 Q24 31.3 26.2 29.6"}
+          d={
+            mood === "happy"
+              ? "M21 29.3 Q24 32.3 27 29.3"
+              : "M21.8 29.6 Q24 31.3 26.2 29.6"
+          }
           stroke="#cefa70"
           strokeWidth="1.7"
           strokeLinecap="round"
           fill="none"
         />
 
-        {/* Subtle lime under-glow */}
         <ellipse cx="24" cy="42" rx="6" ry="1.8" fill="#cefa70" opacity="0.65" />
       </svg>
     </span>
