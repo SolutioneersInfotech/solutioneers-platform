@@ -179,6 +179,107 @@
     font-weight: 600;
   }
 }
+.briefButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.briefSecondary {
+  background: transparent !important;
+  color: #d6e0d2 !important;
+  border: 1px solid rgba(206, 250, 112, 0.35) !important;
+}
+.emailCard {
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #1d271e;
+  border: 1px solid rgba(206, 250, 112, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  input,
+  select,
+  textarea {
+    margin: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px solid #3c4a38;
+    background: #131a15;
+    color: #f1f6ef;
+  }
+
+  textarea {
+    min-height: 68px;
+    resize: vertical;
+  }
+}
+.emailCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--lime);
+    letter-spacing: 0.02em;
+  }
+}
+.emailClose {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6e0d2;
+  font-size: 15px;
+}
+.emailRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.emailSubmit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--lime);
+  color: #162014;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 2px;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+.emailError {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  color: #ffbcb0;
+}
+.emailDraft {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  color: var(--lime);
+
+  a {
+    text-decoration: underline;
+    font-weight: 600;
+  }
+}
 .topics {
   display: flex;
   flex-wrap: wrap;

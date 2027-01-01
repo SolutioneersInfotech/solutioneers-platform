@@ -7,7 +7,49 @@ export interface SolChatResponse {
   reply: string;
   suggestedTopics?: string[];
   handoffBrief?: string | null;
+  openEmailForm?: boolean;
   mode?: "llm" | "guide";
+}
+
+export type ContactServiceValue =
+  | "web-development"
+  | "mobile-app-development"
+  | "ui-ux-design"
+  | "digital-marketing"
+  | "seo-services"
+  | "other";
+
+export type ContactBudgetValue =
+  | "under-25k"
+  | "25k-50k"
+  | "50k-100k"
+  | "100k-300k"
+  | "over-300k"
+  | "not-sure";
+
+export function inferServiceFromMessages(
+  messages: SolChatMessage[],
+): ContactServiceValue {
+  const combined = messages
+    .filter((m) => m.role === "user")
+    .map((m) => m.text.toLowerCase())
+    .join(" ");
+  if (/\b(seo|search ranking|organic traffic)\b/.test(combined)) {
+    return "seo-services";
+  }
+  if (/\b(marketing|campaign|ads|social media|leads?|revenue)\b/.test(combined)) {
+    return "digital-marketing";
+  }
+  if (/\b(mobile|ios|android|flutter)\b/.test(combined)) {
+    return "mobile-app-development";
+  }
+  if (/\b(logo|brand|ui|ux|design)\b/.test(combined)) {
+    return "ui-ux-design";
+  }
+  if (/\b(website|web|ecommerce|e-commerce|store|landing page)\b/.test(combined)) {
+    return "web-development";
+  }
+  return "other";
 }
 
 export const chatTopics = [
@@ -58,14 +100,17 @@ export function getSolFallbackReply(
   }
 
   if (
-    /\b(human|person|team|contact|call|phone|email|talk|meeting)\b/.test(text)
+    /\b(human|person|team|contact|call|phone|email|mail|talk|meeting|send brief)\b/.test(
+      text,
+    )
   ) {
     return {
       reply:
-        "Happy to connect you directly with our team at info@solutioneers.in or +91 73767 00783. Click ‘Send brief to team’ below and I’ll carry your details straight into the enquiry form.",
+        "I can email your brief straight to our team right here in chat! Fill in your name and email below, review the summary, and hit Send.",
       suggestedTopics: ["Build a website or app", "Automate with AI"],
       handoffBrief:
         brief || "I'd like to speak with the Solutioneers team about my project.",
+      openEmailForm: true,
       mode: "guide",
     };
   }
