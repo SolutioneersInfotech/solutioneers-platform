@@ -53,16 +53,16 @@ export function inferServiceFromMessages(
 }
 
 export const chatTopics = [
-  "Build a website or app",
-  "Automate with AI",
-  "Grow leads & revenue",
-  "Explore Solutioneers products",
-  "Start a new business",
+  "I want to build a website or app",
+  "Help me automate with AI",
+  "I want more leads & sales",
+  "Show me your products",
+  "I'm starting a new business",
 ];
 
 export const solWelcomeMessage: SolChatMessage = {
   role: "assistant",
-  text: "Hi, I’m Sol — Solutioneers’ AI Growth Architect. Tell me what you’re building or trying to improve, and I’ll help you map the fastest path forward.",
+  text: "Hey! I’m Sol 👋 What are we building or solving together today? Tell me in your own words—I’m all ears.",
 };
 
 export function getChatReply(question: string): string {
@@ -88,11 +88,11 @@ export function getSolFallbackReply(
   if (/\b(price|pricing|cost|budget|quote|quotation|rate)\b/.test(text)) {
     return {
       reply:
-        "We scope every engagement around your goals, integrations, and timeline rather than rigid tiers. What are you looking to build, and do you have a rough target launch window?",
+        "Good question—we shape pricing around what you actually need rather than forcing rigid packages. What are you thinking of building, and when would you love to launch?",
       suggestedTopics: [
-        "Under ₹50k starter scope",
-        "₹50k–₹3L full build",
-        "Send brief to team",
+        "Starter scope (under ₹50k)",
+        "Full build (₹50k–₹3L)",
+        "Email the team for a quote",
       ],
       handoffBrief: brief,
       mode: "guide",
@@ -106,10 +106,10 @@ export function getSolFallbackReply(
   ) {
     return {
       reply:
-        "I can email your brief straight to our team right here in chat! Fill in your name and email below, review the summary, and hit Send.",
-      suggestedTopics: ["Build a website or app", "Automate with AI"],
+        "I’d love to connect you with the team right now! Drop your name and email below, tweak the summary if you’d like, and I’ll send it straight over.",
+      suggestedTopics: ["I want to build a website or app", "Help me automate with AI"],
       handoffBrief:
-        brief || "I'd like to speak with the Solutioneers team about my project.",
+        brief || "I'd like to chat with the Solutioneers team about my project.",
       openEmailForm: true,
       mode: "guide",
     };
@@ -122,11 +122,11 @@ export function getSolFallbackReply(
   ) {
     return {
       reply:
-        "Our live product ecosystem covers DocAstra (privacy-first PDF & document tools), QRAstra (QR & smart links), Bizwapp (WhatsApp business automation), TradeAstra (trading analytics), TeleAI (AI voice calling agents), and Marketplace. Which workflow are you trying to streamline?",
+        "We’ve built 6 live tools you can try right away: DocAstra (PDFs & docs), QRAstra (QR codes), Bizwapp (WhatsApp automation), TradeAstra (trading analytics), TeleAI (AI voice calling), and Marketplace. Which part of your day do you wish were easier?",
       suggestedTopics: [
-        "WhatsApp automation (Bizwapp)",
-        "AI voice calling (TeleAI)",
-        "Custom software build",
+        "WhatsApp chats (Bizwapp)",
+        "AI phone calls (TeleAI)",
+        "Something custom for me",
       ],
       handoffBrief: brief,
       mode: "guide",
@@ -136,11 +136,11 @@ export function getSolFallbackReply(
   if (/\b(whatsapp|bizwapp)\b/.test(text)) {
     return {
       reply:
-        "Bizwapp is built specifically for WhatsApp Cloud API team inboxes, template campaigns, and automated customer follow-ups. Roughly how many customer conversations or leads does your team handle each month?",
+        "Oh nice—Bizwapp is made for exactly that: team inboxes, WhatsApp Cloud API campaigns, and automatic follow-ups. Roughly how many customer chats are you handling each month?",
       suggestedTopics: [
         "Under 1,000 chats/mo",
         "1,000–10,000 chats/mo",
-        "Send brief to team",
+        "Email the team",
       ],
       handoffBrief: brief,
       mode: "guide",
@@ -150,11 +150,11 @@ export function getSolFallbackReply(
   if (/\b(voice|calling|telephony|ivr|teleai)\b/.test(text)) {
     return {
       reply:
-        "TeleAI handles inbound IVR, outbound lead qualification, and appointment reminders with structured CRM sync in English, Hindi, and Hinglish. Are you looking to automate outbound lead follow-ups or inbound support calls first?",
+        "TeleAI is awesome for that—it handles outbound lead calls, reminders, and 24/7 inbound IVR in English, Hindi, and Hinglish. Would you start with outbound follow-ups or inbound support?",
       suggestedTopics: [
-        "Outbound lead qualification",
+        "Outbound lead calls",
         "24/7 inbound support",
-        "Send brief to team",
+        "Email the team",
       ],
       handoffBrief: brief,
       mode: "guide",
@@ -168,9 +168,9 @@ export function getSolFallbackReply(
   ) {
     return {
       reply:
-        "Great starting point—AI works best when tied to one clear bottleneck. Are you looking to automate WhatsApp follow-ups (like Bizwapp), inbound/outbound calling (like TeleAI), or a custom internal workflow?",
+        "Love that—the best AI wins start with one repetitive task that eats up your week. Are you thinking WhatsApp follow-ups, AI voice calls, or a custom workflow for your team?",
       suggestedTopics: [
-        "WhatsApp customer automation",
+        "WhatsApp automation",
         "AI voice calling",
         "Custom AI workflow",
       ],
@@ -182,11 +182,11 @@ export function getSolFallbackReply(
   if (/\b(erp|crm|integration\w*|operations?|software)\b/.test(text)) {
     return {
       reply:
-        "We design custom ERP, CRM, and connected internal tools around how your team actually operates. Which tools or spreadsheets are creating the most manual work for you today?",
+        "Disconnected tools and spreadsheets slow everything down—I hear you. Which part of your operations feels the most manual right now?",
       suggestedTopics: [
-        "Replace manual spreadsheets",
-        "Connect existing tools",
-        "Custom CRM / ERP",
+        "Too many spreadsheets",
+        "Connect our existing tools",
+        "Custom CRM or ERP",
       ],
       handoffBrief: brief,
       mode: "guide",
@@ -198,10 +198,10 @@ export function getSolFallbackReply(
   ) {
     return {
       reply:
-        "To grow revenue predictably, we connect high-converting websites, SEO/campaigns, and automated lead follow-up. Where do you feel you’re losing the most opportunities right now—traffic, website conversion, or follow-ups?",
+        "Let’s get you more predictable growth. Where do you feel leads are slipping away most—getting found on search, converting website visitors, or following up fast?",
       suggestedTopics: [
-        "More qualified traffic (SEO)",
-        "Higher website conversion",
+        "More search traffic (SEO)",
+        "Better website conversions",
         "Faster lead follow-up",
       ],
       handoffBrief: brief,
@@ -216,7 +216,7 @@ export function getSolFallbackReply(
   ) {
     return {
       reply:
-        "We help founders go from zero to launch—LLP, Private Limited, or NGO registration in India, followed by brand identity, website, and growth systems. Which entity type are you considering?",
+        "Exciting—congrats on starting up! We can handle your LLP, Private Limited, or NGO registration in India and help you launch your brand and website right after. Which setup are you leaning toward?",
       suggestedTopics: ["Private Limited", "LLP", "NGO registration"],
       handoffBrief: brief,
       mode: "guide",
@@ -226,10 +226,10 @@ export function getSolFallbackReply(
   if (/\b(logo|brand\w*|design|ux|ui)\b/.test(text)) {
     return {
       reply:
-        "Strong design builds instant trust. Are you creating a brand from scratch, refreshing an existing identity, or redesigning a web/mobile product?",
+        "First impressions matter so much. Are we crafting a brand from scratch, giving an existing one a fresh look, or redesigning your website/app?",
       suggestedTopics: [
-        "New brand & logo",
-        "Website / app UI redesign",
+        "Brand & logo from scratch",
+        "Website / app redesign",
         "Full brand + web launch",
       ],
       handoffBrief: brief,
@@ -240,10 +240,10 @@ export function getSolFallbackReply(
   if (/\b(website\w*|web|app\w*|ecommerce|e-commerce|store|build)\b/.test(text)) {
     return {
       reply:
-        "We build fast websites, e-commerce stores, and custom web/mobile apps. What kind of business is this for, and what’s the main action you want visitors or users to take?",
+        "Awesome—I’d love to hear about it! What kind of business is it for, and what’s the #1 thing you want visitors or customers to do on it?",
       suggestedTopics: [
         "Business / SaaS website",
-        "E-commerce store",
+        "Online store",
         "Custom web or mobile app",
       ],
       handoffBrief: brief,
@@ -254,7 +254,7 @@ export function getSolFallbackReply(
   if (/^(hi|hello|hey|thanks|thank you)[!.\s]*$/.test(text.trim())) {
     return {
       reply:
-        "Hey there! I’m Sol. What’s the biggest project, bottleneck, or growth goal on your radar right now?",
+        "Hey! Great to meet you 👋 What’s the idea or challenge on your mind today?",
       suggestedTopics: chatTopics.slice(0, 4),
       handoffBrief: null,
       mode: "guide",
@@ -263,11 +263,11 @@ export function getSolFallbackReply(
 
   return {
     reply:
-      "Got it—I’d love to understand a bit more so I can point you to the right Solutioneers service or product. What industry are you in, and what outcome would make this project a win?",
+      "Thanks for sharing that! Tell me a little about your business or what a great outcome looks like for you, and I’ll map out the best next step.",
     suggestedTopics: [
-      "Build a website or app",
-      "Automate with AI",
-      "Grow leads & revenue",
+      "I want to build a website or app",
+      "Help me automate with AI",
+      "Email the team",
     ],
     handoffBrief: brief,
     mode: "guide",
