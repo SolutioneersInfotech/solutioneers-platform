@@ -9,10 +9,8 @@ interface ProductCarouselProps {
 }
 
 const midpoint = Math.ceil(products.length / 2);
-const secondRowProducts: ProductItem[] = [
-  ...products.slice(midpoint),
-  ...products.slice(0, midpoint),
-];
+const firstRowProducts: ProductItem[] = products.slice(0, midpoint);
+const secondRowProducts: ProductItem[] = products.slice(midpoint);
 
 export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
   const renderCard = (p: ProductItem, isHidden: boolean, keyPrefix: string) => (
@@ -54,6 +52,31 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
     </article>
   );
 
+  const renderRow = (
+    rowProducts: ProductItem[],
+    directionClass: string,
+    rowKey: string,
+  ) => (
+    <div className={styles.row}>
+      <div className={`${styles.track} ${directionClass}`}>
+        {[0, 1].map((half) => (
+          <div
+            className={styles.group}
+            key={`${rowKey}-half-${half}`}
+            aria-hidden={half === 1 ? true : undefined}
+          >
+            {[0, 1].map((rep) => {
+              const isHidden = half === 1 || rep === 1;
+              return rowProducts.map((p) =>
+                renderCard(p, isHidden, `${rowKey}-${half}-${rep}`),
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div
       className={styles.carousel}
@@ -61,33 +84,8 @@ export default function ProductCarousel({ onEnquire }: ProductCarouselProps) {
       aria-label="Solutioneers product ecosystem"
     >
       <div className={styles.rows}>
-        <div className={styles.row}>
-          <div className={`${styles.track} ${styles.trackLeft}`}>
-            {[0, 1].map((copy) => (
-              <div
-                className={styles.group}
-                key={`row1-${copy}`}
-                aria-hidden={copy === 1 ? true : undefined}
-              >
-                {products.map((p) =>
-                  renderCard(p, copy === 1, `r1-${copy}`),
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.row} aria-hidden="true">
-          <div className={`${styles.track} ${styles.trackRight}`}>
-            {[0, 1].map((copy) => (
-              <div className={styles.group} key={`row2-${copy}`}>
-                {secondRowProducts.map((p) =>
-                  renderCard(p, true, `r2-${copy}`),
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        {renderRow(firstRowProducts, styles.trackLeft, "r1")}
+        {renderRow(secondRowProducts, styles.trackRight, "r2")}
       </div>
 
       <div className={styles.caption}>

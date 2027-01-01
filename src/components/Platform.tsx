@@ -384,11 +384,7 @@ export default function Platform({
           <div className="section-heading">
             <div>
               <p className="eyebrow">BUILT BY SOLUTIONEERS</p>
-              <h2>
-                Our thinking.
-                <br />
-                <span>In product form.</span>
-              </h2>
+              <h2>Solutioneers Ecosystem</h2>
             </div>
             <p>
               Explore the products in our ecosystem.
