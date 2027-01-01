@@ -30,7 +30,7 @@ const CHECKPOINTS: HeroCheckpoint[] = [
     label: "Start strong",
     sublabel: "Business foundations",
     explanation:
-      "Register LLP, Pvt. Ltd. or NGO & set up compliant foundations.",
+      "Starting fresh? I’ll help you register your LLP, Pvt. Ltd., or NGO smoothly.",
     hasCheck: true,
     beamTo: { x: 110, y: 74 },
   },
@@ -40,7 +40,7 @@ const CHECKPOINTS: HeroCheckpoint[] = [
     label: "Stand out",
     sublabel: "Brand & design",
     explanation:
-      "Craft bold brand identity, UI/UX & conversion-ready web experiences.",
+      "Let’s shape a brand & website people trust the second they land.",
     beamTo: { x: 430, y: 174 },
   },
   {
@@ -49,7 +49,7 @@ const CHECKPOINTS: HeroCheckpoint[] = [
     label: "Work smarter",
     sublabel: "AI & automation",
     explanation:
-      "Deploy AI agents, WhatsApp workflows & custom ERP/CRM systems.",
+      "Tired of manual work? Let’s plug in AI, WhatsApp flows & custom tools.",
     hasCheck: true,
     beamTo: { x: 100, y: 344 },
   },
@@ -59,7 +59,7 @@ const CHECKPOINTS: HeroCheckpoint[] = [
     label: "Grow revenue",
     sublabel: "Growth, connected.",
     explanation:
-      "Connect SEO, campaigns & CRM to turn traffic into steady revenue.",
+      "Let’s connect your SEO, campaigns & CRM so leads turn into real growth.",
     beamTo: { x: 420, y: 410 },
   },
 ];
@@ -299,7 +299,8 @@ export function HeroSolStage({ onActivate }: { onActivate: () => void }) {
           </>
         ) : (
           <>
-            <strong>Sol:</strong>Got an idea? Click to scope it with AI
+            <strong>Hey, I’m Sol 👋</strong>Got an idea? Click me and let’s
+            talk it through
             <span>→</span>
           </>
         )}

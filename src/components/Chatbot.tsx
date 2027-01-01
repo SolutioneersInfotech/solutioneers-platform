@@ -274,7 +274,7 @@ export default function Chatbot({
         ...prev.slice(-26),
         {
           role: "assistant",
-          text: `Email sent! I’ve shared your brief with the Solutioneers team and sent a confirmation to ${cleanEmail}. We’ll be in touch shortly.`,
+          text: `Done! I just sent your note over to the team and dropped a copy in your inbox at ${cleanEmail}. We’ll get back to you very soon 🙌`,
         },
       ]);
     } catch {
@@ -329,7 +329,10 @@ export default function Chatbot({
             <SolAvatar size={40} mood={avatarMood} />
             <div>
               <h2 id="chat-title">Sol</h2>
-              <p>Solutioneers · AI Growth Architect</p>
+              <p className={styles.presence}>
+                <i aria-hidden="true" />
+                {thinking ? "Thinking…" : "Online · Here to help you build"}
+              </p>
             </div>
             <button type="button" onClick={close} aria-label="Close chat">
               <LuX />
@@ -357,8 +360,8 @@ export default function Chatbot({
             ))}
 
             {thinking && (
-              <div className={styles.assistant} aria-label="Sol is thinking">
-                <span>Sol</span>
+              <div className={styles.assistant} aria-label="Sol is typing">
+                <span>Sol is typing…</span>
                 <div className={styles.typing}>
                   <i />
                   <i />
@@ -369,24 +372,24 @@ export default function Chatbot({
 
             {handoffBrief && !thinking && !emailOpen && (
               <div className={styles.briefCard}>
-                <strong>Project brief ready</strong>
+                <strong>I put together a quick brief for us</strong>
                 <p>
-                  Sol summarized your goals. Send it straight to our team from
-                  here.
+                  Want me to send this straight to the team so we can get
+                  started?
                 </p>
                 <div className={styles.briefButtons}>
                   <button
                     type="button"
                     onClick={() => openEmailComposer(messages, handoffBrief)}
                   >
-                    <LuMail aria-hidden="true" /> Email brief now
+                    <LuMail aria-hidden="true" /> Yes, email the team
                   </button>
                   <button
                     type="button"
                     className={styles.briefSecondary}
                     onClick={handoffToForm}
                   >
-                    Open form <LuArrowUpRight aria-hidden="true" />
+                    Review in form <LuArrowUpRight aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -396,11 +399,11 @@ export default function Chatbot({
               <form
                 className={styles.emailCard}
                 onSubmit={sendEmailFromChat}
-                aria-label="Send email from Sol chat"
+                aria-label="Send email from chat"
               >
                 <div className={styles.emailCardHeader}>
                   <strong>
-                    <LuMail aria-hidden="true" /> Email Solutioneers
+                    <LuMail aria-hidden="true" /> Let’s send your note
                   </strong>
                   <button
                     type="button"
@@ -499,10 +502,10 @@ export default function Chatbot({
                   disabled={emailStatus === "sending"}
                 >
                   {emailStatus === "sending" ? (
-                    "Sending email…"
+                    "Sending your note…"
                   ) : (
                     <>
-                      <LuCheck aria-hidden="true" /> Send email to team
+                      <LuCheck aria-hidden="true" /> Send my note
                     </>
                   )}
                 </button>
@@ -550,14 +553,14 @@ export default function Chatbot({
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Tell Sol what you’re building…"
+              placeholder="What’s on your mind today?"
               maxLength={500}
               autoComplete="off"
               disabled={thinking}
             />
             <button
               type="submit"
-              aria-label="Send chat message"
+              aria-label="Send message"
               disabled={!input.trim() || thinking}
             >
               <LuSend />
@@ -566,8 +569,8 @@ export default function Chatbot({
 
           <p className={styles.note}>
             {mode === "llm"
-              ? "AI-assisted discovery by Sol. Chat stays in this tab."
-              : "Guided discovery by Sol. Chat stays in this tab."}
+              ? "Private 1-on-1 chat · stays right here in your tab"
+              : "Private 1-on-1 chat · stays right here in your tab"}
           </p>
         </section>
       )}
@@ -577,13 +580,14 @@ export default function Chatbot({
         ref={launcherRef}
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
-        aria-label={open ? "Close Sol chat" : "Chat with Sol"}
+        aria-label={open ? "Close chat with Sol" : "Chat with Sol"}
         aria-expanded={open}
         aria-controls={open ? "solutioneers-chat" : undefined}
         aria-haspopup="dialog"
       >
         <SolAvatar size={32} mood={open ? avatarMood : "idle"} />
-        <span className={styles.launcherLabel}>Ask Sol</span>
+        <span className={styles.launcherLabel}>Hey, I’m Sol</span>
+        <i className={styles.onlineDot} aria-hidden="true" />
       </button>
     </div>
   );
