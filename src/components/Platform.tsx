@@ -4,6 +4,7 @@ import Link from "next/link";
 import Chatbot from "@/components/Chatbot";
 import SiteHeader from "@/components/SiteHeader";
 import ScrollEffects from "@/components/ScrollEffects";
+import { SolHeroFigurine } from "@/components/SolFigurine";
 import { serviceGroups } from "@/lib/offerings";
 import IndustryCarousel from "@/components/IndustryCarousel";
 import {
@@ -108,6 +109,7 @@ export default function Platform({
   articlePreview: ReactNode;
 }) {
   const [enquiryMessage, setEnquiryMessage] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
   const enquiryRef = useRef<HTMLTextAreaElement>(null);
   const submissionRef = useRef<{ payload: string; id: string } | null>(null);
   const [status, setStatus] = useState<
@@ -248,10 +250,7 @@ export default function Platform({
             <div className="orbit one" />
             <div className="orbit two" />
             <div className="orbit three" />
-            <div className="orbit-core">
-              <LuAsterisk />
-              <span>ideas into impact</span>
-            </div>
+            <SolHeroFigurine onActivate={() => setChatOpen(true)} />
             <div className="floating-label strategy">
               <LuBuilding2 />
               <span>
@@ -712,6 +711,8 @@ export default function Platform({
         </div>
       </footer>
       <Chatbot
+        open={chatOpen}
+        onOpenChange={setChatOpen}
         onEnquire={(message) => {
           setEnquiryMessage((previous) =>
             previous ? `${previous}\n\n${message}`.slice(0, 5000) : message,

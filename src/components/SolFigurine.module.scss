@@ -1,0 +1,235 @@
+.heroFigurine {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible .stage {
+    outline: 2px solid var(--lime);
+    outline-offset: 8px;
+    border-radius: 50%;
+  }
+
+  &:hover .promptPill,
+  &:focus-visible .promptPill {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  &:hover .aura {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+.stage {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  display: grid;
+  place-items: center;
+  animation: solFloat 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tiltLayer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.22s ease-out;
+}
+
+.aura {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(206, 250, 112, 0.24) 0%,
+    rgba(138, 191, 56, 0.08) 52%,
+    transparent 74%
+  );
+  filter: blur(18px);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.imageFrame {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  border-radius: 50%;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    #000 54%,
+    rgba(0, 0, 0, 0.82) 66%,
+    transparent 82%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    #000 54%,
+    rgba(0, 0, 0, 0.82) 66%,
+    transparent 82%
+  );
+}
+
+.figurineImg {
+  object-fit: cover;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
+  user-select: none;
+  pointer-events: none;
+}
+
+.promptPill {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  z-index: 5;
+  transform: translate(-50%, 4px);
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 28, 23, 0.96);
+  border: 1px solid rgba(206, 250, 112, 0.45);
+  color: #f1f7ef;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  opacity: 0.96;
+  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+
+  span {
+    color: var(--lime);
+    margin-left: 4px;
+  }
+}
+
+.tagline {
+  margin-top: -10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #e6eee4;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+
+  em {
+    color: var(--lime);
+    font-style: normal;
+    font-weight: 600;
+  }
+}
+
+/* Mini animated SVG avatar for chat launcher & header */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+}
+
+.avatarSpark {
+  transform-origin: 24px 7px;
+  animation: sparkSpin 12s linear infinite;
+}
+
+.avatarEyes {
+  transform-origin: 24px 25px;
+  animation: eyeBlink 4.6s ease-in-out infinite;
+}
+
+.thinking .avatarSpark {
+  animation: sparkSpin 1.8s linear infinite;
+}
+
+.thinking .avatarEyes {
+  animation: eyePulse 1s ease-in-out infinite;
+}
+
+@keyframes solFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes sparkSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eyeBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.14);
+  }
+}
+
+@keyframes eyePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 500px) {
+  .stage {
+    width: 184px;
+    height: 184px;
+  }
+
+  .imageFrame {
+    width: 180px;
+    height: 180px;
+  }
+
+  .promptPill {
+    font-size: 11px;
+    padding: 5px 10px;
+    top: -14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .avatarSpark,
+  .avatarEyes {
+    animation: none;
+  }
+
+  .tiltLayer {
+    transform: none !important;
+  }
+}
