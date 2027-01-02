@@ -1,0 +1,76 @@
+.intro {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+  padding-bottom: clamp(32px, 4vw, 60px);
+  border-bottom: 1px solid var(--line);
+  h2 {
+    font-size: clamp(36px, 3.65vw, 56px);
+  }
+}
+.summary {
+  max-width: 43ch;
+  margin: 24px 30px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.loop {
+  width: 100%;
+  overflow: visible;
+  background: radial-gradient(ellipse, #a4fa4010, transparent 68%);
+}
+.trail,
+.pulse {
+  stroke: var(--lime);
+}
+.pulse {
+  filter: drop-shadow(0 0 6px #ceff75);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail,
+  .pulse {
+    animation: flow 14s linear infinite;
+  }
+  .trail {
+    animation-delay: -13.02s;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@media (max-width: 960px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .summary {
+    margin-right: 0;
+    max-width: 56ch;
+  }
+  .loop {
+    max-width: 680px;
+    justify-self: center;
+  }
+}
+@media (max-width: 600px) {
+  .loop {
+    font-size: 26px;
+    g[font-size] {
+      font-size: inherit;
+    }
+    text {
+      letter-spacing: -0.03em;
+    }
+    .monitor {
+      transform: translate(-12px, -86px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail,
+  .pulse {
+    display: none;
+  }
+}

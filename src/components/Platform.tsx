@@ -1,4 +1,5 @@
 ﻿"use client";
+import DeliveryLoop from "./DeliveryLoop";
 import ProcessIcon from "./ProcessIcon";
 import {
   Fragment,
@@ -429,40 +430,24 @@ export default function Platform({
         </section>
         <section className="section process-section" id="process">
           <div className="shell">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">HOW WE WORK</p>
-                <h2>
-                  A clear path.
-                  <br />
-                  <span>A shared destination.</span>
-                </h2>
-              </div>
-              <p>
-                No unnecessary complexity.
-                <br />
-                Just a thoughtful process that keeps
-                <br />
-                you involved, from day one.
-              </p>
-            </div>
+            <DeliveryLoop />
             <div className="process-grid">
               {([
                 {
                   label: "Discover",
-                  text: "We listen, ask questions, and get to know your business, your challenges, and where you want to go.",
+                  text: "We listen to your team and review user feedback to find the next problem worth solving.",
                 },
                 {
                   label: "Define",
-                  text: "Together, we map the scope, priorities, and milestones. You know what we’re building and why.",
+                  text: "Together we set a sprint goal, choose what to build and agree on how to test it.",
                 },
                 {
                   label: "Deliver",
-                  text: "We design, build, and refine with your feedback. Progress stays visible along the way.",
+                  text: "We build in small changes, run automated tests and release them as they’re ready.",
                 },
                 {
                   label: "Evolve",
-                  text: "Launch is a beginning. We help you plan improvements and support your next stage of growth.",
+                  text: "We monitor each release and share weekly reports. Your feedback shapes the next sprint.",
                 },
               ] as const).map(({ label, text }) => (
                 <article key={label}>
