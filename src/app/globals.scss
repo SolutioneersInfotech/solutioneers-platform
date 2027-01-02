@@ -426,24 +426,84 @@ nav > a:hover,
 .service-body > div {
   grid-area: 1 / 1;
 }
-.service-body > [aria-hidden="true"]:not(.service-typing) {
+.service-summary[aria-hidden="true"] {
   visibility: hidden;
 }
 .service-story {
-  font-size: 14px;
-  line-height: 1.5;
   padding-bottom: 22px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: pretty;
 }
-.service-story p + p {
-  margin-top: 9px;
+.service-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.service-story strong {
-  color: var(--lime);
-  font-weight: 600;
-  margin-right: 4px;
+
+@media (prefers-reduced-motion: no-preference) {
+  .service-top[aria-expanded="true"] > svg:first-child {
+    overflow: visible;
+    path, circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      @for $i from 1 through 7 {
+        &:nth-child(#{$i}) { --stagger: #{($i - 1) * 90ms}; }
+      }
+    }
+  }
+  .service-top[aria-expanded="true"] {
+    &[data-effect="build"] > svg:first-child path,
+    &[data-effect="growth"] > svg:first-child path:not(:nth-child(4)) {
+      transform-origin: bottom;
+      animation: service-rise 800ms ease-out var(--stagger) both;
+    }
+    &[data-effect="palette"] circle {
+      animation: service-swatch 1.3s ease-in-out var(--stagger) 2;
+    }
+    &[data-effect="code"] > svg:first-child path {
+      animation: service-type 1.2s ease-in-out var(--stagger) 2;
+    }
+    &[data-effect="growth"] > svg:first-child path:nth-child(4) {
+      stroke-dasharray: 35;
+      animation: service-trend 1.3s ease-out 450ms both;
+    }
+    &[data-effect="connect"] > svg:first-child path {
+      animation: service-stack 1.4s ease-in-out var(--stagger) 2;
+      &:first-child { --spread: -4px; }
+      &:nth-child(2) { --spread: 4px; }
+    }
+    &[data-effect="flow"] > svg:first-child path {
+      stroke-dasharray: 14 5 78 5;
+      animation: service-flow 2.4s linear 2;
+    }
+  }
 }
-.service-story:has(+ .service-typing) {
-  opacity: 0;
+@keyframes service-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes service-swatch {
+  45% { transform: scale(1.8); color: #87e6fa; }
+  70% { color: #ffad86; }
+}
+@keyframes service-type {
+  0%, 90%, 100% { opacity: 1; }
+  25% { opacity: 0; transform: scale(0.65); }
+  55% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes service-trend {
+  from { stroke-dashoffset: -35; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes service-stack {
+  45% { transform: translateY(var(--spread, 0)); }
+}
+@keyframes service-flow {
+  to { stroke-dashoffset: -102; }
 }
 .service-summary > p {
   font-size: 16px;

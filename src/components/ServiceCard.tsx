@@ -1,41 +1,38 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { LuChevronDown, LuPlus } from "react-icons/lu";
+import { LuChevronRight, LuPlus } from "react-icons/lu";
 
-const labels = ["Problem", "Why it matters", "How we help"];
+const LETTER_MS = 28;
+const READ_MS = 2000;
 
-const pauseTicks = 10;
+function TypedStory({ lines, motion }: { lines: string[]; motion: boolean }) {
+  const [index, setIndex] = useState(0);
+  const [count, setCount] = useState(1);
+  const line = lines[index];
 
-function TypedStory({ lines }: { lines: string[] }) {
-  const [ticks, setTicks] = useState(0);
   useEffect(() => {
-    const end = lines.join("").length + (lines.length - 1) * pauseTicks;
-    let elapsed = 0;
-    const timer = window.setInterval(() => {
-      setTicks(++elapsed);
-      if (elapsed >= end) window.clearInterval(timer);
-    }, 28);
-    return () => window.clearInterval(timer);
-  }, [lines]);
-
-  return lines.map((line, index) => {
-    const offset = lines.slice(0, index).join("").length + index * pauseTicks;
-    const count = Math.max(0, ticks - offset);
-    return (
-      <p
-        key={labels[index]}
-        style={{ visibility: count ? "visible" : "hidden" }}
-      >
-        <strong>{labels[index]}</strong> {line.slice(0, count)}
-        <span style={{ visibility: "hidden" }}>{line.slice(count)}</span>
-      </p>
+    if (motion && count < line.length) {
+      const timer = window.setTimeout(() => setCount(count + 1), LETTER_MS);
+      return () => window.clearTimeout(timer);
+    }
+    if (index === lines.length - 1) return;
+    const timer = window.setTimeout(
+      () => {
+        setIndex(index + 1);
+        setCount(1);
+      },
+      motion ? READ_MS : READ_MS + line.length * LETTER_MS,
     );
-  });
+    return () => window.clearTimeout(timer);
+  }, [index, count, line, lines.length, motion]);
+
+  return <p>{motion ? line.slice(0, count) : line}</p>;
 }
 
 export default function ServiceCard({
   icon,
+  effect,
   label,
   title,
   text,
@@ -44,6 +41,7 @@ export default function ServiceCard({
   href,
 }: {
   icon: ReactNode;
+  effect: string;
   label: string;
   title: string;
   text: string;
@@ -52,15 +50,16 @@ export default function ServiceCard({
   href: string;
 }) {
   const [hovered, setHovered] = useState(false);
-  const [animate, setAnimate] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const show = hovered || expanded;
+  const [motion, setMotion] = useState(false);
+  // Tap and keyboard users can advance the same answers at their own pace.
+  const [page, setPage] = useState(-1);
+  const show = hovered || page >= 0;
   return (
     <article
       className="service-card"
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") {
-          setAnimate(
+        if (event.pointerType === "mouse" && page < 0) {
+          setMotion(
             matchMedia("(prefers-reduced-motion: no-preference)").matches,
           );
           setHovered(true);
@@ -71,15 +70,17 @@ export default function ServiceCard({
       <button
         type="button"
         className="service-top"
+        data-effect={effect}
         aria-expanded={show}
+        aria-label={`${label} — ${page === story.length - 1 ? "Show summary" : "Next detail"}`}
         onClick={() => {
           setHovered(false);
-          setExpanded(!show);
+          setPage(page === story.length - 1 ? -1 : page + 1);
         }}
       >
         {icon}
         <span>{label}</span>
-        <LuChevronDown aria-hidden="true" />
+        <LuChevronRight aria-hidden="true" />
       </button>
       <h3>{title}</h3>
       <div className="service-body">
@@ -91,16 +92,18 @@ export default function ServiceCard({
             ))}
           </div>
         </div>
-        <div className="service-story" aria-hidden={!show}>
-          {story.map((line, i) => (
-            <p key={labels[i]}>
-              <strong>{labels[i]}</strong> {line}
-            </p>
-          ))}
-        </div>
-        {animate && hovered && !expanded && (
-          <div className="service-story service-typing" aria-hidden="true">
-            <TypedStory lines={story} />
+        {show && (
+          <div className="service-story">
+            {hovered ? (
+              <>
+                <span className="service-accessible">{story.join(" ")}</span>
+                <div aria-hidden="true">
+                  <TypedStory lines={story} motion={motion} />
+                </div>
+              </>
+            ) : (
+              <p aria-live="polite">{story[page]}</p>
+            )}
           </div>
         )}
       </div>
