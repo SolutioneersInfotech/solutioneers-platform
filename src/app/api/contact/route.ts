@@ -8,6 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { name, email, company, service, budget, message } = body;
+    const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 32) : undefined;
     const submissionId =
       typeof body.submissionId === "string" &&
       /^[a-f0-9-]{36}$/i.test(body.submissionId)
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
         await sendContactEmail({
           name,
           email,
+          phone,
           company,
           service,
           budget,
@@ -65,6 +67,7 @@ export async function POST(request: NextRequest) {
         const contact = await Contact.create({
           name,
           email,
+          phone,
           company,
           service,
           budget,

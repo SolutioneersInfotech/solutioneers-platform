@@ -17,6 +17,7 @@ export class ContactDeliveryError extends Error {
 interface SendContactEmailProps {
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   service: string;
   budget: string;
@@ -27,6 +28,7 @@ interface SendContactEmailProps {
 export async function sendContactEmail({
   name,
   email,
+  phone,
   company,
   service,
   budget,
@@ -49,6 +51,7 @@ export async function sendContactEmail({
           ContactEmail({
             name,
             email,
+            phone,
             company,
             service,
             budget,

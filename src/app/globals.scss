@@ -1143,3 +1143,27 @@ textarea::placeholder {
     flex-wrap: wrap;
   }
 }
+
+.contact-progress {
+  display: block;
+  color: #d1fa75;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.contact-form h3 {
+  scroll-margin-top: 140px;
+}
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.contact-actions button[type="button"] {
+  border: 0;
+  background: transparent;
+  color: #c8d1c4;
+  padding: 12px 4px;
+}

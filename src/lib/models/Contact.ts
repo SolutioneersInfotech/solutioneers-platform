@@ -13,6 +13,7 @@ const contactSchema = new mongoose.Schema(
 			required: [true, "Please provide an email"],
 			match: [/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/, "Please provide a valid email"],
 		},
+		phone: { type: String, trim: true, maxlength: 32 },
 		company: {
 			type: String,
 			trim: true,
@@ -21,7 +22,7 @@ const contactSchema = new mongoose.Schema(
 		service: {
 			type: String,
 			required: [true, "Please select a service"],
-			enum: ["web-development", "mobile-app-development", "ui-ux-design", "digital-marketing", "seo-services", "other"],
+			enum: ["web-development", "mobile-app-development", "ui-ux-design", "digital-marketing", "seo-services", "devops-devsecops", "security-audit", "data-science", "machine-learning", "other"],
 		},
 		budget: {
 			type: String,

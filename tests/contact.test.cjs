@@ -38,7 +38,8 @@ function harness({
 } = {}) {
   const pending = [];
   const calls = [];
-  let writes = 0;
+  const saved = [];
+  const notices = [];
   const next = {
     after: (callback) => pending.push(callback),
     NextResponse: {
@@ -65,7 +66,7 @@ function harness({
         },
       },
       "@react-email/components": { render: async () => "<p>Enquiry</p>" },
-      "@/../emails/ContactEmail": { default: () => null },
+      "@/../emails/ContactEmail": { default: (fields) => notices.push(fields) },
       "next/server": next,
     },
     env,
@@ -82,8 +83,8 @@ function harness({
       },
       "@/lib/models/Contact": {
         Contact: {
-          create: async () => {
-            writes++;
+          create: async (fields) => {
+            saved.push(fields);
             return { _id: "saved" };
           },
         },
@@ -91,7 +92,7 @@ function harness({
     },
     env,
   );
-  return { route, pending, calls, writes: () => writes };
+  return { route, pending, calls, saved, notices, writes: () => saved.length };
 }
 const data = {
   name: "Test",
@@ -143,4 +144,18 @@ test("missing configuration and invalid input do not send emails", async () => {
   assert.equal((await h.route.POST(request(data))).status, 503);
   assert.equal((await h.route.POST(request({}))).status, 400);
   assert.equal(h.calls.length, 0);
+});
+
+test("new service choices and optional phone reach the team and storage", async () => {
+  for (const service of ["devops-devsecops", "security-audit", "data-science", "machine-learning"]) {
+    const h = harness();
+    const phone = "+1 202 555 0142";
+    const response = await h.route.POST(request({ ...data, service, phone }));
+    assert.equal(response.status, 201);
+    await Promise.all(h.pending.map((task) => task()));
+    for (const fields of [h.saved[0], h.notices[0]]) {
+      assert.equal(fields.phone, phone);
+      assert.equal(fields.service, service);
+    }
+  }
 });
