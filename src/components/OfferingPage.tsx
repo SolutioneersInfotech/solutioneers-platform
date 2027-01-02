@@ -1,19 +1,26 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SubpageFooter from "@/components/SubpageFooter";
+import { findTopic } from "@/lib/briefTopics";
+import BriefGuide from "./BriefGuide";
+import styles from "./BriefGuide.module.scss";
+
 export default function OfferingPage({
-  title,
+  slug,
   headline,
   description,
   items,
   kind,
 }: {
+  slug: string;
   title: string;
   headline: string;
   description: string;
   items?: string[];
   kind: string;
 }) {
+  const topic = findTopic(slug);
+  if (!topic) throw new Error("Missing offering scenarios");
   return (
     <>
       <SiteHeader />
@@ -24,31 +31,15 @@ export default function OfferingPage({
         >
           ← Explore {kind.toLowerCase()}
         </Link>
-        <header className="editorial-heading">
-          <p className="eyebrow">
-            {kind} / {title}
-          </p>
-          <h1>{headline}</h1>
-          <p>{description}</p>
-          <Link className="button" href="/#contact">
-            Discuss your requirements ↗
-          </Link>
-        </header>
-        <section className="offering-detail">
+        <header className={styles.hero}>
           <div>
-            <p className="eyebrow">BUILT AROUND YOUR BUSINESS</p>
-            <h2>
-              A clear purpose.
-              <br />
-              <em>A practical plan.</em>
-            </h2>
+            <p className="eyebrow">
+              {kind} / {topic.title}
+            </p>
+            <h1>{headline}</h1>
           </div>
           <div>
-            <p>
-              We start with your team, your customers, and the work you want to
-              improve. Together, we identify priorities, review your existing
-              tools, and agree on a focused scope before implementation.
-            </p>
+            <p>{description}</p>
             {items && (
               <ul>
                 {items.map((item) => (
@@ -56,16 +47,12 @@ export default function OfferingPage({
                 ))}
               </ul>
             )}
-            <p>
-              From design and integrations to testing and launch, the approach
-              is shaped around your workflows. We discuss data access, security
-              needs, and ongoing ownership as part of the plan.
-            </p>
-            <Link className="text-link" href="/articles">
-              Explore our thinking ↗
-            </Link>
+            <a href="#brief" className="button">
+              Create my project brief ↓
+            </a>
           </div>
-        </section>
+        </header>
+        <BriefGuide key={slug} topic={topic} />
       </main>
       <SubpageFooter />
     </>
