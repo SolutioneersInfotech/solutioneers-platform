@@ -12,9 +12,23 @@ import Image from "next/image";
 import { LuSend, LuStickyNote } from "react-icons/lu";
 import styles from "./SolLauncher.module.scss";
 
+const INTRO_DELAY_MS = 60_000;
 const DEFAULT_PROMPT_INTERVAL_MS = 120_000;
 const AUTO_HIDE_POPOVER_MS = 12_000;
-const NUDGE_ANIM_MS = 1_200;
+
+type PopoverMode = "intro" | "ask" | null;
+
+function isUserTyping(): boolean {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement)) return false;
+  const tag = active.tagName;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    active.isContentEditable
+  );
+}
 
 function parsePromptIntervalMs(): number {
   const raw = process.env.NEXT_PUBLIC_SOL_PROMPT_INTERVAL_MS;
@@ -44,22 +58,26 @@ export default function SolLauncher({
   onSubmitInline,
   launcherRef,
 }: SolLauncherProps) {
-  const [popoverVisible, setPopoverVisible] = useState(false);
+  const [popoverMode, setPopoverMode] = useState<PopoverMode>(null);
   const [inlineExpanded, setInlineExpanded] = useState(false);
-  const [nudging, setNudging] = useState(false);
   const [hoveredOrFocused, setHoveredOrFocused] = useState(false);
   const [prevChatOpen, setPrevChatOpen] = useState(chatOpen);
 
   const inlineInputRef = useRef<HTMLInputElement>(null);
   const intervalMs = parsePromptIntervalMs();
+  const clock = useRef({
+    elapsed: 0,
+    intro: INTRO_DELAY_MS,
+    ask: intervalMs || Infinity,
+  });
+  const popoverVisible = popoverMode !== null;
 
   // Hide popover cleanly whenever full chat opens (React-recommended prop-sync pattern)
   if (chatOpen !== prevChatOpen) {
     setPrevChatOpen(chatOpen);
     if (chatOpen) {
-      setPopoverVisible(false);
+      setPopoverMode(null);
       setInlineExpanded(false);
-      setNudging(false);
     }
   }
 
@@ -70,59 +88,59 @@ export default function SolLauncher({
     }
   }, [inlineExpanded]);
 
-  // Periodic nudge timer (pauses when chat is open, tab is hidden, or interval <= 0)
+  // Use one visible-time clock for the introduction and recurring prompts.
   useEffect(() => {
-    if (chatOpen || inlineExpanded || intervalMs <= 0) return;
+    if (chatOpen || inlineExpanded) return;
+    const schedule = clock.current;
+    let timer: number | undefined;
+    let started: number | undefined;
 
-    let timerId: number | null = null;
-    let animId: number | null = null;
+    function pause() {
+      window.clearTimeout(timer);
+      if (started !== undefined)
+        schedule.elapsed += performance.now() - started;
+      started = undefined;
+    }
 
-    const clearTimers = () => {
-      if (timerId !== null) {
-        window.clearTimeout(timerId);
-        timerId = null;
-      }
-      if (animId !== null) {
-        window.clearTimeout(animId);
-        animId = null;
-      }
-    };
+    function resume() {
+      if (started !== undefined || document.hidden || isUserTyping()) return;
+      const next = Math.min(schedule.intro, schedule.ask);
+      if (!Number.isFinite(next)) return;
+      started = performance.now();
+      timer = window.setTimeout(
+        () => {
+          pause();
+          if (document.hidden || isUserTyping()) return;
+          schedule.elapsed = Math.max(schedule.elapsed, next);
+          if (next === schedule.intro) {
+            schedule.intro = Infinity;
+            setPopoverMode("intro");
+          } else {
+            setPopoverMode((current) =>
+              current === "intro" ? current : "ask",
+            );
+          }
+          if (schedule.ask <= schedule.elapsed)
+            schedule.ask = schedule.elapsed + intervalMs;
+          resume();
+        },
+        Math.max(0, next - schedule.elapsed),
+      );
+    }
 
-    const scheduleNext = () => {
-      if (document.hidden) return;
-      timerId = window.setTimeout(() => {
-        if (document.hidden) return;
-        const reducedMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)",
-        ).matches;
-        if (reducedMotion) {
-          setPopoverVisible(true);
-        } else {
-          setNudging(true);
-          animId = window.setTimeout(() => {
-            setNudging(false);
-            setPopoverVisible(true);
-          }, NUDGE_ANIM_MS);
-        }
-        scheduleNext();
-      }, intervalMs);
-    };
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        clearTimers();
-        setNudging(false);
-      } else {
-        scheduleNext();
-      }
-    };
-
-    scheduleNext();
-    document.addEventListener("visibilitychange", handleVisibility);
-
+    function sync() {
+      if (document.hidden || isUserTyping()) pause();
+      else resume();
+    }
+    resume();
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
     return () => {
-      clearTimers();
-      document.removeEventListener("visibilitychange", handleVisibility);
+      pause();
+      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
     };
   }, [chatOpen, inlineExpanded, intervalMs]);
 
@@ -137,17 +155,17 @@ export default function SolLauncher({
       return;
     }
     const hideId = window.setTimeout(() => {
-      setPopoverVisible(false);
+      setPopoverMode(null);
     }, AUTO_HIDE_POPOVER_MS);
     return () => window.clearTimeout(hideId);
-  }, [popoverVisible, inlineExpanded, hoveredOrFocused, draft]);
+  }, [popoverMode, popoverVisible, inlineExpanded, hoveredOrFocused, draft]);
 
   function handlePopoverKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
     setInlineExpanded(false);
-    setPopoverVisible(false);
+    setPopoverMode(null);
     launcherRef.current?.focus();
   }
 
@@ -156,7 +174,7 @@ export default function SolLauncher({
     const trimmed = draft.trim().slice(0, 500);
     if (!trimmed || thinking) return;
     setInlineExpanded(false);
-    setPopoverVisible(false);
+    setPopoverMode(null);
     onSubmitInline(trimmed);
   }
 
@@ -186,7 +204,7 @@ export default function SolLauncher({
                 className={styles.popoverPromptBtn}
                 onClick={onToggleChat}
               >
-                Ask Sol
+                {popoverMode === "intro" ? "Hey, I’m Sol" : "Ask Sol"}
               </button>
               <button
                 type="button"
@@ -231,7 +249,7 @@ export default function SolLauncher({
       <button
         ref={launcherRef}
         type="button"
-        className={`${styles.figurineBtn} ${nudging ? styles.nudgeAnim : ""}`}
+        className={styles.figurineBtn}
         onClick={onToggleChat}
         aria-label={chatOpen ? "Close chat with Sol" : "Chat with Sol"}
         aria-expanded={chatOpen}
