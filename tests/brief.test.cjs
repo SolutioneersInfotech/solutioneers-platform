@@ -28,6 +28,7 @@ function load(file, dependencies = {}, env = {}) {
 
 const offerings = load("lib/offerings");
 const topics = load("lib/briefTopics", {
+  "./standardModules": load("lib/standardModules"),
   "./offerings": offerings,
   "./industryCases": load("lib/industryCases"),
   "./serviceCases": load("lib/serviceCases"),
@@ -185,4 +186,45 @@ test("unconfigured, limited and failed deliveries never report success", async (
     assert.ok(!(await res.json()).success);
     if (!options.fail) assert.equal(h.sent.length, 0);
   }
+});
+
+test("standard modules skip diagnosis and send only the selected scope and contact details", async () => {
+  for (const entry of [...offerings.industries, ...offerings.serviceGroups]) {
+    const t = topics.findTopic(entry.slug);
+    assert.equal(new Set(t.modules.map(([name]) => name)).size, 6);
+    for (const [choice, scope] of t.modules) {
+      const a = {
+        ...brief.initial,
+        name: answers.name,
+        email: answers.email,
+        choice,
+      };
+      const reviewed = brief.draft(t, a);
+      assert.ok(reviewed.includes(choice) && reviewed.includes(scope));
+      assert.ok(!reviewed.includes("Current workflow"));
+      const h = harness();
+      const res = await h.submit({
+        ...a,
+        slug: t.slug,
+        reviewed,
+        consent: true,
+      });
+      assert.equal(res.status, 200);
+      assert.equal(h.sent[0].payload.text, reviewed);
+    }
+  }
+});
+test("module details are reviewed, valid only for their own topic, and exclude stale answers", () => {
+  const data = {
+    ...answers,
+    choice: topic.modules[0][0],
+    notes: "Connect with our existing stock system",
+  };
+  const text = brief.draft(topic, data);
+  assert.ok(text.includes(data.notes) && !text.includes(answers.work));
+  assert.equal(brief.parseAnswers(topics.findTopic("education"), data), null);
+  assert.equal(
+    brief.parseAnswers(topic, { ...data, notes: "x".repeat(451) }),
+    null,
+  );
 });

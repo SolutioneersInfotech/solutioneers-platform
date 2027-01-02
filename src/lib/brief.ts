@@ -1,3 +1,4 @@
+import type { ModuleSpec } from "./standardModules";
 export type Scenario = readonly [
   problem: string,
   solution: string,
@@ -7,6 +8,7 @@ export type Topic = {
   title: string;
   slug: string;
   pilot: string;
+  modules: readonly ModuleSpec[];
   cases: readonly Scenario[];
 };
 
@@ -40,6 +42,7 @@ export const approaches = [
 
 export const initial = {
   choice: "",
+  notes: "",
   problem: "",
   approach: "",
   work: "",
@@ -50,6 +53,7 @@ export const initial = {
 };
 export type Answers = typeof initial;
 export const limits = {
+  notes: 450,
   problem: 300,
   work: 450,
   impact: 300,
@@ -66,7 +70,21 @@ export function scenario(topic: Topic, a: Answers): Scenario | undefined {
   return topic.cases.find(([problem]) => problem === a.choice);
 }
 
+export function requestedModule(topic: Topic, choice: string) {
+  return topic.modules.find(([name]) => name === choice);
+}
+
 export function draft(topic: Topic, a: Answers) {
+  const spec = requestedModule(topic, a.choice);
+  if (spec)
+    return [
+      topic.title + " · Standard module request",
+      "Prepared for " + a.name.trim() + " <" + a.email.trim() + ">",
+      "Requested module\n" + spec[0],
+      "Standard scope\n" + spec[1],
+      ...(a.notes.trim() ? ["Additional requirements\n" + a.notes.trim()] : []),
+      "Next step\nPlease confirm whether an existing module fits, what setup or integration is needed, and the estimated cost and timeline. Flag any gaps before proposing custom work.",
+    ].join("\n\n");
   const item = scenario(topic, a);
   if (!item) return "";
   const [problem, solution, measure] = item;
@@ -90,12 +108,15 @@ export function parseAnswers(
 ): Answers | null {
   const a = { ...initial };
   for (const key of Object.keys(initial) as (keyof Answers)[]) {
-    const raw = body[key];
+    const raw = key === "notes" ? (body[key] ?? "") : body[key];
     if (typeof raw !== "string") return null;
     a[key] = raw.trim();
   }
-  if (!scenario(topic, a)) return null;
+  const spec = requestedModule(topic, a.choice);
+  if (!spec && !scenario(topic, a)) return null;
   for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
+    if (key === "notes" && (!spec || !a.notes)) continue;
+    if (spec && ["work", "impact", "goal"].includes(key)) continue;
     if (key === "problem" && a.choice !== "custom") continue;
     const value = a[key];
     if (
