@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560">
-  <!-- Match the foreground of sol-figurine.webp, leaving the circular field separate. -->
-  <g fill="white">
-    <path d="M280 149C216 149 180 190 178 241Q175 264 182 282L179 317Q173 302 159 313C139 325 113 388 129 398Q149 412 179 347C184 414 214 461 280 461S376 414 381 347Q411 412 431 398C447 388 421 325 401 313Q387 302 381 317L378 282Q385 264 382 241C380 190 344 149 280 149Z"/>
-    <path d="M280 80V128M259 92L301 116M259 116L301 92" fill="none" stroke="white" stroke-width="9" stroke-linecap="round"/>
-  </g>
-</svg>
