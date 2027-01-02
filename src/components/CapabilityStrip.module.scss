@@ -4,11 +4,6 @@
     animation-play-state: var(--play);
   }
 
-  .rim {
-    animation: sol-driving-rim var(--active) linear both;
-    animation-play-state: var(--play);
-  }
-
   .turn {
     transform-box: fill-box;
     transform-origin: center;
@@ -35,27 +30,6 @@
   }
 
   98%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes sol-driving-rim {
-  0% {
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  8% {
-    opacity: 1;
-    animation-timing-function: linear;
-  }
-
-  83% {
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-  }
-
   100% {
     opacity: 0;
   }
@@ -141,6 +115,9 @@
   .mark[data-active="true"] {
     @include driving;
     color: var(--lime);
+    .turn {
+      filter: drop-shadow(0 0 4px rgb(209 250 117 / 38%));
+    }
     .wheel {
       transform-origin: 50px 83px;
       animation: wheelAngle var(--active) ease-in-out both;
@@ -154,7 +131,9 @@
       animation-play-state: var(--play);
     }
     svg {
-      animation: wheelSize var(--active) ease-in-out both;
+      animation:
+        wheelSize var(--active) ease-in-out both,
+        steeringLean var(--active) ease-in-out both;
       animation-play-state: var(--play);
       transform-origin: 50% 74.107%;
     }
@@ -169,7 +148,7 @@
   }
 }
 
-// Sol turns the rim in short strokes, letting the central spoke spin freely.
+// Sol turns the logo in short strokes, letting the central spoke spin freely.
 @keyframes steer {
   0%,
   12%,
@@ -196,7 +175,38 @@
   }
   12%,
   83% {
-    transform: translateX(13px) skewX(-13deg) scaleX(0.7);
+    transform: translateX(13px) skewX(var(--tilt, -13deg))
+      scaleX(var(--depth, 0.7));
+  }
+}
+// Small corrections follow the hand strokes, returning upright at rest.
+@keyframes steeringLean {
+  0%,
+  10%,
+  82%,
+  100% {
+    rotate: 0deg;
+  }
+  18%,
+  61% {
+    rotate: var(--lean, 3deg);
+  }
+  23%,
+  68% {
+    rotate: calc(var(--lean, 3deg) * 0.35);
+  }
+  29%,
+  73% {
+    rotate: calc(var(--lean, 3deg) * 0.7);
+  }
+  43% {
+    rotate: calc(var(--lean, 3deg) * -0.8);
+  }
+  48% {
+    rotate: calc(var(--lean, 3deg) * -0.25);
+  }
+  52% {
+    rotate: calc(var(--lean, 3deg) * -0.5);
   }
 }
 @keyframes wheelSize {
