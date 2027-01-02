@@ -1,8 +1,45 @@
 "use client";
 import { useEffect } from "react";
+function prepareAboutSequence() {
+  const lastLetter = document.querySelector(".about-intro em span:last-child");
+  const copy = document.querySelector(".about-copy");
+  if (!lastLetter || !copy) return;
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  copy.classList.add("awaiting-intro");
+
+  const startWhenCentred = () => {
+    const { top, height } = copy.getBoundingClientRect();
+    const distance = top + height / 2 - window.innerHeight / 2;
+    if (Math.abs(distance) > window.innerHeight * 0.18) return;
+    copy.classList.replace("awaiting-intro", "highlight-sequence");
+    controller.abort();
+  };
+
+  lastLetter.addEventListener(
+    "animationend",
+    () => {
+      window.addEventListener("scroll", startWhenCentred, {
+        passive: true,
+        signal,
+      });
+      window.addEventListener("resize", startWhenCentred, { signal });
+      startWhenCentred();
+    },
+    { once: true, signal },
+  );
+
+  return () => {
+    controller.abort();
+    copy.classList.remove("awaiting-intro", "highlight-sequence");
+  };
+}
+
 export default function ScrollEffects() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cleanUpAbout = prepareAboutSequence();
     const observer = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
@@ -21,6 +58,7 @@ export default function ScrollEffects() {
       observer.observe(el);
     });
     return () => {
+      cleanUpAbout?.();
       observer.disconnect();
       elements.forEach((el) => el.classList.remove("reveal-ready"));
     };

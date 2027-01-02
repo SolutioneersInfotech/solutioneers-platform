@@ -12,7 +12,6 @@ import {
   LuAsterisk,
   LuBuilding2,
   LuChartNoAxesCombined,
-  LuCheck,
   LuChevronDown,
   LuCodeXml,
   LuCommand,
@@ -346,9 +345,9 @@ export default function Platform({
             </div>
             <div className="about-copy">
               <p className="large-copy">
-                A great business needs more than a great website. It needs the
-                right foundations, a clear identity, and systems that work
-                together.
+                A great business needs more than a great website. It needs the{" "}
+                <span>right foundations</span>, a <span>clear identity</span>,
+                and <span>systems that work together</span>.
               </p>
               <p>
                 That’s why Solutioneers brings business setup, creative
@@ -364,7 +363,19 @@ export default function Platform({
                   "Practical solutions, built around you",
                 ].map((t) => (
                   <div key={t}>
-                    <LuCheck />
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path pathLength="1" d="M4 12l5 5L20 6" />
+                    </svg>
                     {t}
                   </div>
                 ))}
