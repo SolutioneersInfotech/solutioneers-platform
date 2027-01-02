@@ -560,7 +560,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle closest-side at 50% 18.57%, #1c2223 32%, transparent 48%);
+  background: radial-gradient(ellipse 15% 8% at 50% 18.57%, #1a2121 68%, transparent 100%);
   pointer-events: none;
 }
 
@@ -576,7 +576,7 @@
 .badge {
   transform-origin: 0 0;
   transform: scale(0.72);
-  filter: drop-shadow(0 0 6px #caff6699);
+
 
   @media (prefers-reduced-motion: no-preference) {
     animation: flutter linear both;
@@ -594,9 +594,14 @@
   13.75%, 31.25% { transform: translate(-202px, -106px) rotate(360deg) scale(1); }
   33.75% { transform: translate(-174px, -151px) rotate(420deg) scale(1.1); }
   36.875% { transform: translate(-144px, -244px) rotate(570deg) scale(1.1); }
-  38.75% { transform: translate(-67px, -277px) rotate(680deg) scale(1.06); }
-  40%, 49.375% { transform: translate(0, -280px) rotate(720deg) scale(1); }
-  51.25% { transform: translate(65px, -263px) rotate(781deg) scale(1.1); }
+  38.75% { transform: translate(-67px, -262px) rotate(680deg) scale(1.06); }
+  // The printed mark is at (280, 104), 257 units above the chest.
+  40%, 49.375% {
+    transform: translate(0, -257px) rotate(720deg) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  43%, 45% { filter: drop-shadow(0 0 12px #caff66cc); }
+  51.25% { transform: translate(65px, -251px) rotate(781deg) scale(1.1); }
   54.375% { transform: translate(127px, -244px) rotate(941deg) scale(1.1); }
   56.25% { transform: translate(181px, -191px) rotate(1035deg) scale(1.1); }
   58.125%, 76.875% { transform: translate(190px, -146px) rotate(1080deg) scale(1); }
