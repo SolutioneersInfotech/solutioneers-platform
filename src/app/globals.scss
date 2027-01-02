@@ -1000,7 +1000,7 @@ textarea::placeholder {
 }
 .footer-ecosystem {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, max-content));
   align-content: start;
   column-gap: 18px;
   overflow-wrap: anywhere;
