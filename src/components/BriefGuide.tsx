@@ -34,8 +34,6 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
     "idle" | "sending" | "sent" | "error" | "manual"
   >("idle");
   const [error, setError] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [copied, setCopied] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = status === "sending";
   const selected = scenario(topic, a);
@@ -48,15 +46,11 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
   const update = (key: keyof typeof a, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
     setError("");
-    setConsent(false);
-    setCopied(false);
   };
   function go(next: number) {
     setStep(next);
     setError("");
-    setConsent(false);
     setStatus("idle");
-    setCopied(false);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView({ block: "start" });
@@ -114,11 +108,8 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
       setError("Check your answers and use a valid email address.");
       return;
     }
-    if (step === 2) {
-      go(3);
-      return;
-    }
-    if (!consent) return;
+    const creating = step === 2;
+    if (creating) go(3);
     setStatus("sending");
     try {
       const response = await fetch("/api/brief", {
@@ -137,38 +128,44 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
           problem: a.choice === "custom" ? a.problem : "",
           approach: a.choice === "custom" ? a.approach : "",
           slug: topic.slug,
-          consent,
+          consent: true,
+          action: creating ? "create" : "share",
           reviewed: text,
         }),
         signal: AbortSignal.timeout(35000),
       });
       const result = await response.json();
       if (response.ok && result.success) {
-        setStatus("sent");
+        setStatus(creating ? "idle" : "sent");
         requestAnimationFrame(() => heading.current?.focus());
         return;
       }
       if (result.error === "manual" || result.error === "delivery") {
+        if (creating) {
+          setStatus("error");
+          setError(
+            "Your draft is ready, but the team email failed. You can still share it below.",
+          );
+          return;
+        }
         setStatus("manual");
         return;
       }
       setStatus("error");
       setError(
         response.status === 403
-          ? "Open this form on solutioneers.in to send it, or copy your draft."
+          ? "Open this form on solutioneers.in to send it."
           : response.status === 429
             ? "Too many requests. Please try again later."
             : response.status === 409
               ? "This page has changed. Copy your draft before refreshing."
               : response.status === 400
                 ? "Check your answers before sending."
-                : "We couldn’t confirm sending. Check your inbox before retrying.",
+                : "We couldn’t confirm sending. Please try again later.",
       );
     } catch {
       setStatus("error");
-      setError(
-        "We couldn’t confirm sending. Check your inbox before retrying.",
-      );
+      setError("We couldn’t confirm sending. Please try again later.");
     }
   }
   return (
@@ -254,8 +251,8 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
           </h2>
           <p>
             {spec
-              ? "Check the scope, add any details and review your request before sending. No purchase is required."
-              : "Describe one real example. You’ll get a proposed solution, a first pilot and a way to measure it. Nothing is sent until you approve."}
+              ? "Check the scope, add any details and create your draft. No purchase is required."
+              : "Describe one real example. You’ll get a proposed solution, a first pilot and a way to measure it."}
           </p>
           <ol>
             {progress.map((label, i) => (
@@ -419,12 +416,14 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
                     </>
                   )}
                   {field("name", "Your name", "Full name")}
-                  {field(
-                    "email",
-                    "Your email for the shared copy",
-                    "you@company.com",
-                  )}
-                  <small>You can review the draft before sending.</small>
+                  {field("email", "Your email", "you@company.com")}
+                  <small>
+                    “Create draft” sends your details to Solutioneers. On the
+                    next screen, you can email a copy to yourself and our team.{" "}
+                    <a href="/privacy" target="_blank" rel="noreferrer">
+                      Privacy policy
+                    </a>
+                  </small>
                 </>
               )}
               {step === 3 && (
@@ -440,44 +439,13 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
                       );
                     })}
                   </div>
-                  <button
-                    className={styles.copy}
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(text);
-                        setCopied(true);
-                      } catch {
-                        setError("Select the draft above to copy it manually.");
-                      }
-                    }}
-                  >
-                    {copied ? "Copied" : "Copy draft"}
-                  </button>
-                  <label className={styles.option}>
-                    <input
-                      type="checkbox"
-                      required
-                      checked={consent}
-                      disabled={busy}
-                      onChange={(e) => setConsent(e.target.checked)}
-                    />
-                    Share this draft with {team} and copy me at {a.email.trim()}{" "}
-                    in the same email.
-                  </label>
-                  <small>
-                    Both recipients will see your answers and email address.{" "}
-                    <a href="/privacy" target="_blank" rel="noreferrer">
-                      Privacy policy
-                    </a>
-                  </small>
                 </>
               )}
               {error && <p role="alert">{error}</p>}
               {status === "manual" && (
                 <p role="alert">
-                  Automatic email is unavailable. Your draft hasn’t been sent.
-                  Open it in your email app and send it from there.
+                  Automatic email is unavailable. The shared copy hasn’t been
+                  sent. Open it in your email app and send it from there.
                 </p>
               )}
               <div className={styles.actions}>
@@ -490,7 +458,7 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
                     Back
                   </button>
                 )}
-                {status === "manual" && consent ? (
+                {status === "manual" ? (
                   <a
                     className="button"
                     href={`mailto:${team}?cc=${encodeURIComponent(a.email.trim())}&subject=${encodeURIComponent(subject(topic))}&body=${encodeURIComponent(text)}`}
@@ -502,12 +470,12 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
                     key={step}
                     type="submit"
                     className="button"
-                    disabled={busy || (step === 3 && !consent)}
+                    disabled={busy}
                   >
                     {busy
                       ? "Sending…"
                       : step === 3
-                        ? "Email both of us"
+                        ? "Share via email"
                         : step === 2
                           ? "Create draft"
                           : "Next"}

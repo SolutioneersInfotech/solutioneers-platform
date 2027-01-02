@@ -158,6 +158,7 @@ test("invalid, changed, unapproved and cross-site drafts never send", async () =
   const h = harness();
   for (const change of [
     { consent: false },
+    { action: "unknown" },
     { slug: "missing" },
     { reviewed: "changed" },
     { goal: " " },
@@ -227,4 +228,25 @@ test("module details are reviewed, valid only for their own topic, and exclude s
     brief.parseAnswers(topic, { ...data, notes: "x".repeat(451) }),
     null,
   );
+});
+
+test("creating a draft emails only the team inbox with a separate retry key", async () => {
+  const h = harness();
+  const create = {
+    ...body,
+    action: "create",
+    cc: answers.email,
+    to: answers.email,
+  };
+  for (const data of [create, create, { ...body, action: "share" }])
+    assert.equal((await h.submit(data)).status, 200);
+  const [first, retry, shared] = h.sent;
+  assert.equal(first.payload.to, "solutioneers.infotech@gmail.com");
+  assert.equal(first.payload.cc, undefined);
+  assert.equal(first.payload.bcc, undefined);
+  assert.equal(first.payload.text, body.reviewed);
+  assert.equal(first.options.idempotencyKey, retry.options.idempotencyKey);
+  assert.notEqual(first.options.idempotencyKey, shared.options.idempotencyKey);
+  assert.equal(shared.payload.to, "info@solutioneers.in");
+  assert.equal(shared.payload.cc, answers.email);
 });
