@@ -1,4 +1,5 @@
 ﻿"use client";
+import ProcessIcon from "./ProcessIcon";
 import {
   Fragment,
   useRef,
@@ -446,32 +447,26 @@ export default function Platform({
               </p>
             </div>
             <div className="process-grid">
-              {[
+              {([
                 {
                   label: "Discover",
                   text: "We listen, ask questions, and get to know your business, your challenges, and where you want to go.",
-                  icon: LuCommand,
                 },
                 {
                   label: "Define",
                   text: "Together, we map the scope, priorities, and milestones. You know what we’re building and why.",
-                  icon: LuLayers,
                 },
                 {
                   label: "Deliver",
                   text: "We design, build, and refine with your feedback. Progress stays visible along the way.",
-                  icon: LuCodeXml,
                 },
                 {
                   label: "Evolve",
                   text: "Launch is a beginning. We help you plan improvements and support your next stage of growth.",
-                  icon: LuChartNoAxesCombined,
                 },
-              ].map(({ label, text, icon: Icon }) => (
+              ] as const).map(({ label, text }) => (
                 <article key={label}>
-                  <div className="process-icon">
-                    <Icon />
-                  </div>
+                  <ProcessIcon step={label} />
                   <h3>{label}</h3>
                   <p>{text}</p>
                 </article>
