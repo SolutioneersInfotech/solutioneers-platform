@@ -1,3 +1,4 @@
+import { LuArrowDown } from "react-icons/lu";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SubpageFooter from "@/components/SubpageFooter";
@@ -47,9 +48,14 @@ export default function OfferingPage({
                 ))}
               </ul>
             )}
-            <a href="#brief" className="button">
-              Create my project brief ↓
-            </a>
+            <div className={styles.heroActions}>
+              <a href="#brief" className={`button ${styles.createBrief}`}>
+                Create my project brief <LuArrowDown aria-hidden="true" />
+              </a>
+              <a href="#modules" className={styles.browse}>
+                Browse standard modules
+              </a>
+            </div>
           </div>
         </header>
         <BriefGuide key={slug} topic={topic} />

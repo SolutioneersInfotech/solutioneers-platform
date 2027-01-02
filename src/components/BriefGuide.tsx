@@ -12,6 +12,7 @@ import {
   initial,
   limits,
   parseAnswers,
+  requestedModule,
   scenario,
   subject,
   team,
@@ -38,6 +39,11 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = status === "sending";
   const selected = scenario(topic, a);
+  const spec = requestedModule(topic, a.choice);
+  const progress = spec
+    ? ["Choose a module", "Contact details", "Review & share"]
+    : steps;
+  const stage = spec && step > 0 ? step - 1 : step;
   const text = draft(topic, a);
   const update = (key: keyof typeof a, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -60,7 +66,7 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
     if (busy) return;
     if (status === "sent") setAnswers({ ...initial, choice });
     else update("choice", choice);
-    go(choice === "custom" ? 0 : 1);
+    go(requestedModule(topic, choice) ? 2 : choice === "custom" ? 0 : 1);
   }
   function field(key: keyof typeof limits, label: string, placeholder: string) {
     return (
@@ -84,7 +90,8 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
     if (busy || status === "sent") return;
     setError("");
     const form = new FormData(event.currentTarget);
-    for (const value of form.values()) {
+    for (const [key, value] of form.entries()) {
+      if (key === "notes" && !String(value).trim()) continue;
       if (
         typeof value === "string" &&
         (!value.trim() || /https?:\/\/|www\./i.test(value))
@@ -95,12 +102,12 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
         return;
       }
     }
-    if (step === 0 && !selected) {
+    if (step === 0 && !selected && !spec) {
       setError("Choose a problem or describe your own.");
       return;
     }
     if (step < 2) {
-      go(step + 1);
+      go(spec ? 2 : step + 1);
       return;
     }
     if (!parseAnswers(topic, a)) {
@@ -118,7 +125,15 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...a,
+          ...(spec
+            ? {
+                ...initial,
+                choice: a.choice,
+                notes: a.notes,
+                name: a.name,
+                email: a.email,
+              }
+            : { ...a, notes: "" }),
           problem: a.choice === "custom" ? a.problem : "",
           approach: a.choice === "custom" ? a.approach : "",
           slug: topic.slug,
@@ -192,6 +207,34 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
         </button>
       </section>
       <section
+        id="modules"
+        className={`${styles.cases} ${styles.catalogue}`}
+        aria-labelledby="modules-title"
+      >
+        <p className="eyebrow">{topic.title} / STANDARD SOLUTIONS</p>
+        <h2 id="modules-title">Already know what you need?</h2>
+        <p>
+          Choose a module to request its standard scope. We’ll confirm
+          availability, pricing and any integration work.
+        </p>
+        <div className={styles.modules}>
+          {topic.modules.map(([name, scope]) => (
+            <button
+              key={name}
+              type="button"
+              disabled={busy}
+              onClick={() => choose(name)}
+            >
+              <strong>{name}</strong>
+              <span>{scope}</span>
+              <small>
+                Request this module <LuArrowRight aria-hidden="true" />
+              </small>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section
         id="brief"
         className={styles.guide}
         aria-labelledby="brief-title"
@@ -199,17 +242,26 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
         <div>
           <p className="eyebrow">YOUR PROJECT BRIEF</p>
           <h2>
-            From a problem <em>to a plan.</em>
+            {spec ? (
+              <>
+                Your module <em>request.</em>
+              </>
+            ) : (
+              <>
+                From a problem <em>to a plan.</em>
+              </>
+            )}
           </h2>
           <p>
-            Describe one real example. You’ll get a proposed solution, a first
-            pilot and a way to measure it. Nothing is sent until you approve.
+            {spec
+              ? "Check the scope, add any details and review your request before sending. No purchase is required."
+              : "Describe one real example. You’ll get a proposed solution, a first pilot and a way to measure it. Nothing is sent until you approve."}
           </p>
           <ol>
-            {steps.map((label, i) => (
-              <li key={label} aria-current={i === step ? "step" : undefined}>
+            {progress.map((label, i) => (
+              <li key={label} aria-current={i === stage ? "step" : undefined}>
                 <span>
-                  {i < step || status === "sent" ? <LuCheck /> : i + 1}
+                  {i < stage || status === "sent" ? <LuCheck /> : i + 1}
                 </span>
                 {label}
               </li>
@@ -218,15 +270,19 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
         </div>
         <form className={styles.form} onSubmit={submit}>
           <p className="eyebrow">
-            {status === "sent" ? "SHARED" : `STEP ${step + 1} OF 4`}
+            {status === "sent"
+              ? "SHARED"
+              : `STEP ${stage + 1} OF ${progress.length}`}
           </p>
           <h3 ref={heading} tabIndex={-1} id="brief-title">
             {status === "sent"
               ? "Your brief is on its way."
               : [
-                  "Which problem fits your situation?",
+                  "What do you need?",
                   "How does it work today?",
-                  "What would success look like?",
+                  spec
+                    ? "Where should we send the details?"
+                    : "What would success look like?",
                   "Review your draft",
                 ][step]}
           </h3>
@@ -251,12 +307,26 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
             <>
               {step === 0 && (
                 <>
+                  <label>
+                    Choose a standard module
+                    <select
+                      value={spec?.[0] ?? ""}
+                      onChange={(e) => update("choice", e.target.value)}
+                    >
+                      <option value="">Select a module</option>
+                      {topic.modules.map(([name]) => (
+                        <option key={name}>{name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {spec && <p className={styles.chosen}>{spec[1]}</p>}
+                  <small>Or choose a challenge</small>
                   {topic.cases.map(([problem]) => (
                     <label key={problem} className={styles.option}>
                       <input
                         type="radio"
                         name="choice"
-                        required
+                        required={!spec}
                         value={problem}
                         checked={a.choice === problem}
                         onChange={() => update("choice", problem)}
@@ -320,12 +390,34 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
               )}
               {step === 2 && (
                 <>
-                  {field(
-                    "goal",
-                    "What change would make the biggest difference?",
-                    "Describe the outcome and your target",
+                  {spec ? (
+                    <>
+                      <div className={styles.scope}>
+                        <strong>{spec[0]}</strong>
+                        <p>{spec[1]}</p>
+                      </div>
+                      <label>
+                        Anything to add? (optional)
+                        <textarea
+                          name="notes"
+                          rows={3}
+                          maxLength={limits.notes}
+                          value={a.notes}
+                          placeholder="Existing software, locations, users or preferred product"
+                          onChange={(e) => update("notes", e.target.value)}
+                        />
+                      </label>
+                    </>
+                  ) : (
+                    <>
+                      {field(
+                        "goal",
+                        "What change would make the biggest difference?",
+                        "Describe the outcome and your target",
+                      )}
+                      <small>One way to measure it — {selected?.[2]}</small>
+                    </>
                   )}
-                  <small>One way to measure it — {selected?.[2]}</small>
                   {field("name", "Your name", "Full name")}
                   {field(
                     "email",
@@ -393,7 +485,7 @@ export default function BriefGuide({ topic }: { topic: Topic }) {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => go(step - 1)}
+                    onClick={() => go(spec && step === 2 ? 0 : step - 1)}
                   >
                     Back
                   </button>

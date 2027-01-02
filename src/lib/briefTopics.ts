@@ -1,3 +1,4 @@
+import { standardModules } from "./standardModules";
 import { industries, serviceGroups } from "./offerings";
 import { industryCases } from "./industryCases";
 import { serviceCases } from "./serviceCases";
@@ -45,11 +46,17 @@ export function findTopic(slug: unknown): Topic | undefined {
   const item = [...industries, ...serviceGroups].find(
     (entry) => entry.slug === slug,
   );
-  if (item && cases[item.slug] && pilots[item.slug])
+  if (
+    item &&
+    cases[item.slug] &&
+    pilots[item.slug] &&
+    standardModules[item.slug]
+  )
     return {
       slug: item.slug,
       title: item.title,
       pilot: pilots[item.slug],
+      modules: standardModules[item.slug],
       cases: cases[item.slug],
     };
 }
