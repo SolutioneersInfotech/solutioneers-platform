@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import ServiceExample, { type ServiceEffect } from "./ServiceExample";
 import { LuChevronRight, LuPlus } from "react-icons/lu";
 
 const LETTER_MS = 28;
@@ -41,7 +42,7 @@ export default function ServiceCard({
   href,
 }: {
   icon: ReactNode;
-  effect: string;
+  effect: ServiceEffect;
   label: string;
   title: string;
   text: string;
@@ -92,6 +93,11 @@ export default function ServiceCard({
             ))}
           </div>
         </div>
+        <div className="service-reserve" aria-hidden="true">
+          {story.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
         {show && (
           <div className="service-story">
             {hovered ? (
@@ -104,6 +110,7 @@ export default function ServiceCard({
             ) : (
               <p aria-live="polite">{story[page]}</p>
             )}
+            <ServiceExample effect={effect} />
           </div>
         )}
       </div>

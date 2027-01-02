@@ -28,7 +28,7 @@ const services = [
     label: "Business registration",
     title: "Start with strong foundations.",
     text: "Navigate business setup in India with support for LLP, Private Limited, and NGO registration.",
-    effect: "build",
+    effect: "build" as const,
     story: [
       "Ready to launch but unsure which paperwork you need?",
       "One missing document can push back your launch.",
@@ -41,7 +41,7 @@ const services = [
     label: "Brand & experience design",
     title: "Make your first impression count.",
     text: "Turn what makes your business different into an identity people recognise and experiences they enjoy.",
-    effect: "palette",
+    effect: "palette" as const,
     story: [
       "Your website and social posts look like two different brands.",
       "Customers may scroll past you without recognising you.",
@@ -54,7 +54,7 @@ const services = [
     label: "Websites & applications",
     title: "Build your digital front door.",
     text: "Thoughtful websites and custom applications that connect your business with the people who need it.",
-    effect: "code",
+    effect: "code" as const,
     story: [
       "Shoppers fill their carts, then leave at checkout.",
       "A confusing form can cost you a sale.",
@@ -67,7 +67,7 @@ const services = [
     label: "Marketing & growth",
     title: "Turn visibility into opportunity.",
     text: "Bring your brand to the right audience with a connected approach to content, search, and digital marketing.",
-    effect: "growth",
+    effect: "growth" as const,
     story: [
       "People visit your site, but few get in touch.",
       "You could be paying for clicks from the wrong audience.",
@@ -80,7 +80,7 @@ const services = [
     label: "ERP, CRM & automation",
     title: "Automate the work. Unlock growth.",
     text: "Connect your teams, customer relationships, and operations with software built around the way you work.",
-    effect: "connect",
+    effect: "connect" as const,
     story: [
       "Your sales team still copies orders between spreadsheets.",
       "One missed update can leave a customer waiting.",
@@ -93,7 +93,7 @@ const services = [
     label: "AI & automation consulting",
     title: "Less busywork. More momentum.",
     text: "Find where AI can make a practical difference. Explore chatbots, smarter workflows, and connected tools that give your team more time for customers.",
-    effect: "flow",
+    effect: "flow" as const,
     story: [
       "Your team answers the same questions every day.",
       "Customers with urgent issues wait longer for help.",
