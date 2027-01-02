@@ -473,7 +473,7 @@ export default function Platform({
           </div>
           <div className="faq-list">
             {faqs.map(([q, a]) => (
-              <details key={q}>
+              <details key={q} name="homepage-faq">
                 <summary>
                   {q}
                   <LuPlus />
@@ -736,7 +736,7 @@ export default function Platform({
             <a href="#process">Our approach</a>
             <a href="#faq">FAQs</a>
           </div>
-          <div>
+          <div className="footer-ecosystem">
             <h3>Our ecosystem</h3>
             {products.map((p) => (
               <a

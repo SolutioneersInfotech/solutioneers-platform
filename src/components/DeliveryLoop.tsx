@@ -52,7 +52,7 @@ export default function DeliveryLoop() {
         </g>
         <g textAnchor="middle" fill="#dce6da" fontSize="19">
           {stages.map(([name, x, y, tx, ty]) => (
-            <g key={name}>
+            <g key={name} className={styles.checkpoint}>
               <circle
                 cx={x}
                 cy={y}

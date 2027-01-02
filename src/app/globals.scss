@@ -994,9 +994,35 @@ textarea::placeholder {
 }
 .footer-top {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1.1fr 1.2fr;
+  grid-template-columns: 1.35fr 1fr 1.8fr 1.2fr;
   gap: 40px;
   padding-bottom: 55px;
+}
+.footer-ecosystem {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  align-content: start;
+  column-gap: 18px;
+  overflow-wrap: anywhere;
+}
+.footer-ecosystem h3 {
+  grid-column: 1 / -1;
+}
+.footer-top > .footer-ecosystem > a:not(.brand) {
+  margin: 0 0 10px;
+}
+@media (max-width: 1100px) {
+  .footer-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .footer-top > div {
+    grid-column: 1 / -1;
+  }
+  .footer-top > .footer-ecosystem > a:not(.brand) {
+    margin: 0;
+  }
 }
 .footer-top h3 {
   font-size: 14px;

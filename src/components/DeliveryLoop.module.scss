@@ -27,12 +27,39 @@
   filter: drop-shadow(0 0 6px #ceff75);
 }
 @media (prefers-reduced-motion: no-preference) {
+  $cycle: 14s;
   .trail,
   .pulse {
-    animation: flow 14s linear infinite;
+    animation: flow $cycle linear infinite;
   }
   .trail {
-    animation-delay: -13.02s;
+    animation-delay: -0.93 * $cycle;
+  }
+  // Distance to the midpoint of the first cubic as a fraction of the full path.
+  $arc: 0.11685359;
+  .checkpoint > circle:first-child {
+    animation: lightUp $cycle linear infinite;
+  }
+  @for $index from 1 through 3 {
+    $offset: ($index - 1) * $arc;
+    .checkpoint:nth-child(#{$index}) > circle:first-child {
+      animation-delay: ($offset - 1) * $cycle;
+    }
+    .checkpoint:nth-child(#{$index + 3}) > circle:first-child {
+      animation-delay: ($offset - 0.5) * $cycle;
+    }
+  }
+}
+@keyframes lightUp {
+  0%, 100% {
+    fill: var(--lime);
+    stroke: #f0ffcb;
+    filter: drop-shadow(0 0 8px #caff65) drop-shadow(0 0 3px #caff65);
+  }
+  5%, 98% {
+    fill: #151c18;
+    stroke: #cbf785;
+    filter: none;
   }
 }
 @keyframes flow {
