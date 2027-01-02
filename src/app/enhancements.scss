@@ -211,35 +211,22 @@
   height: 210px;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 70% 70%, #677c40, #273521 60%);
-  color: #d1f399;
+  background: #19231e;
 }
-.article-cover > span:first-child {
+.article-cover img {
+  object-fit: cover;
+}
+.article-cover span {
   position: absolute;
-  left: 24px;
-  top: 20px;
+  left: 18px;
+  top: 16px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgba(12, 20, 16, 0.88);
+  color: var(--lime);
   font-size: 10px;
-  letter-spacing: 0.16em;
-  z-index: 1;
-}
-.article-glyph {
-  display: block;
-  font-size: 240px;
-  line-height: 1;
-  position: absolute;
-  right: 22px;
-  bottom: -40px;
-  transform: rotate(-15deg);
-  transition: transform 0.5s;
-  opacity: 0.7;
-}
-.tone-1 {
-  background: radial-gradient(circle at 70% 70%, #5e5276, #282135 60%);
-  color: #cbb4fa;
-}
-.tone-2 {
-  background: radial-gradient(circle at 70% 70%, #386475, #1a2a32 60%);
-  color: #99dcf1;
+  font-weight: 600;
+  letter-spacing: 0.14em;
 }
 .article-card-copy {
   display: flex;
@@ -403,8 +390,13 @@
     border-color: #8baf55;
     background-color: #202c20;
   }
-  .article-card:hover .article-glyph {
-    transform: rotate(15deg) scale(1.05);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .article-cover img {
+    transition: transform 0.6s ease;
+  }
+  .article-card:hover .article-cover img {
+    transform: scale(1.04);
   }
 }
 @media (max-width: 1100px) {

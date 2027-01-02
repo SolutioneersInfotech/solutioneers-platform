@@ -1,6 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getArticles, readingTime } from "@/lib/articles";
 import { LuArrowUpRight } from "react-icons/lu";
+function coverFor(slug: string) {
+  if (/ai-agent|machine-learning|artificial-intelligence/.test(slug)) return "agents";
+  if (/automat|workflow/.test(slug)) return "automation";
+  if (/crm|spreadsheet|analytics/.test(slug)) return "crm";
+  if (/website|web-design|ecommerce/.test(slug)) return "website";
+  return "business";
+}
+
 export default async function ArticleCards({ limit }: { limit?: number }) {
   let articles;
   try {
@@ -21,9 +30,14 @@ export default async function ArticleCards({ limit }: { limit?: number }) {
           href={`/articles/${article.slug}`}
           key={article.slug}
         >
-          <div className={`article-cover tone-${index % 3}`} aria-hidden="true">
-            <span>FIELD NOTES / 0{index + 1}</span>
-            <span className="article-glyph">✳</span>
+          <div className="article-cover" aria-hidden="true">
+            <Image
+              src={`/articles/${coverFor(article.slug)}.webp`}
+              alt=""
+              fill
+              sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 420px"
+            />
+            <span>FIELD NOTES / {String(index + 1).padStart(2, "0")}</span>
           </div>
           <div className="article-card-copy">
             <p className="eyebrow">
