@@ -419,6 +419,7 @@ nav > a:hover,
   line-height: 1.25;
 }
 .service-body {
+  flex-grow: 1;
   display: grid;
   margin-top: 18px;
   color: var(--muted);
@@ -429,8 +430,19 @@ nav > a:hover,
 .service-summary[aria-hidden="true"] {
   visibility: hidden;
 }
+// Size the card for its longest answer before the pointer enters.
+.service-reserve {
+  display: grid;
+  visibility: hidden;
+  padding-bottom: 112px;
+  p { grid-area: 1 / 1; }
+}
 .service-story {
-  padding-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
 }
 .service-accessible {
   position: absolute;
