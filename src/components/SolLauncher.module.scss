@@ -27,25 +27,19 @@
   animation: popoverIn 0.22s ease-out;
 }
 
-.popoverExpanded {
-  width: min(310px, calc(100vw - 96px));
-  border-color: rgba(206, 250, 112, 0.6);
-  background: rgba(18, 26, 21, 0.88);
-}
-
-.greeting,
-.popoverPromptBtn {
+.greeting {
   border: 0;
   background: none;
   color: #f1f6ef;
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  padding: 0 8px 0 16px;
+  padding: 0 16px;
+  white-space: pre;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  white-space: nowrap;
+
   cursor: pointer;
 
   &:hover,
@@ -54,12 +48,6 @@
     outline: none;
   }
 }
-
-.greeting {
-  padding-inline: 16px;
-  white-space: pre;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .greeting > span > span {
     animation: typeLetter 78ms steps(1, end) backwards;
@@ -72,90 +60,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-.noteBtn {
-  border: 0;
-  border-left: 1px solid rgba(206, 250, 112, 0.18);
-  background: none;
-  color: var(--lime);
-  min-width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease;
-
-  svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(206, 250, 112, 0.14);
-    outline: none;
-  }
-}
-
-.inlineForm {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding-left: 14px;
-  gap: 4px;
-}
-
-.inlineInput {
-  flex: 1;
-  min-width: 0;
-  border: 0 !important;
-  background: transparent !important;
-  color: #f1f6ef !important;
-  font-size: 16px !important;
-  line-height: 1.3;
-  margin: 0 !important;
-  padding: 10px 4px 10px 0 !important;
-  outline: none;
-
-  &::placeholder {
-    color: #9eac9c;
-  }
-}
-
-.inlineSend {
-  border: 0;
-  background: var(--lime);
-  color: #162014;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition:
-    opacity 0.18s ease,
-    transform 0.15s ease;
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  &:hover:not(:disabled) {
-    transform: scale(1.04);
-  }
-
-  &:disabled {
-    opacity: 0.42;
-    cursor: default;
   }
 }
 
@@ -223,16 +127,6 @@
   }
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
 @keyframes popoverIn {
   from {
     opacity: 0;
@@ -258,10 +152,6 @@
   .popover {
     max-width: calc(100vw - 88px);
   }
-
-  .popoverExpanded {
-    width: calc(100vw - 88px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,9 +163,7 @@
     transform: none;
   }
 
-  .figurineBtn,
-  .noteBtn,
-  .inlineSend {
+  .figurineBtn {
     transition: none;
   }
 }

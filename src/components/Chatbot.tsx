@@ -237,11 +237,6 @@ export default function Chatbot({
     }
   }
 
-  function handleInlinePromptSubmit(text: string) {
-    setOpen(true);
-    void ask(text);
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void ask(input);
@@ -654,11 +649,7 @@ export default function Chatbot({
 
       <SolLauncher
         chatOpen={open}
-        thinking={thinking}
-        draft={input}
-        onDraftChange={setInput}
         onToggleChat={() => (open ? close() : setOpen(true))}
-        onSubmitInline={handleInlinePromptSubmit}
         launcherRef={launcherRef}
       />
     </div>

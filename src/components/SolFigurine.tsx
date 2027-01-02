@@ -376,9 +376,8 @@ function HeroArtwork({
           </>
         ) : (
           <>
-            <strong>Hey, I’m Sol 👋</strong>Got an idea? Click me and let’s talk
+            <strong>Hey, I’m Sol</strong>Got an idea? Click me and let’s talk
             it through
-            <span>→</span>
           </>
         )}
       </button>
