@@ -583,23 +583,27 @@
   }
 }
 
+// Holds in the 6.08s flight: left, above the centreline, right, then
+// alongside the body midpoint (y = 305 in the 560px viewBox). Mirror on alternate cards.
 @keyframes flutter {
   0% { transform: translate(0, 0) rotate(0deg) scale(0.72); }
-  5% { transform: translate(-49px, 28px) rotate(80deg) scale(0.9); }
-  10% { transform: translate(-130px, 38px) rotate(180deg) scale(1.1); }
-  15% { transform: translate(-193px, -10px) rotate(270deg) scale(1.1); }
-  19% { transform: translate(-210px, -78px) rotate(339deg) scale(1.1); }
-  22%, 36% { transform: translate(-202px, -106px) rotate(360deg) scale(1); }
-  40% { transform: translate(-174px, -151px) rotate(390deg) scale(1.1); }
-  45% { transform: translate(-144px, -244px) rotate(465deg) scale(1.1); }
-  49% { transform: translate(-66px, -282px) rotate(525deg) scale(1.1); }
-  54% { transform: translate(42px, -260px) rotate(600deg) scale(1.1); }
-  58% { transform: translate(127px, -244px) rotate(655deg) scale(1.1); }
-  61% { transform: translate(181px, -191px) rotate(700deg) scale(1.1); }
-  64%, 79% { transform: translate(190px, -146px) rotate(720deg) scale(1); }
-  83% { transform: translate(209px, -92px) rotate(765deg) scale(1.1); }
-  88% { transform: translate(180px, 4px) rotate(870deg) scale(1.1); }
-  92% { transform: translate(126px, 40px) rotate(965deg) scale(1.05); }
-  97% { transform: translate(26px, 6px) rotate(1050deg) scale(0.84); }
-  100% { transform: translate(0, 0) rotate(1080deg) scale(0.72); }
+  3.125% { transform: translate(-49px, 28px) rotate(80deg) scale(0.9); }
+  6.25% { transform: translate(-130px, 38px) rotate(180deg) scale(1.1); }
+  9.375% { transform: translate(-193px, -10px) rotate(270deg) scale(1.1); }
+  11.875% { transform: translate(-210px, -78px) rotate(339deg) scale(1.1); }
+  13.75%, 31.25% { transform: translate(-202px, -106px) rotate(360deg) scale(1); }
+  33.75% { transform: translate(-174px, -151px) rotate(420deg) scale(1.1); }
+  36.875% { transform: translate(-144px, -244px) rotate(570deg) scale(1.1); }
+  38.75% { transform: translate(-67px, -277px) rotate(680deg) scale(1.06); }
+  40%, 49.375% { transform: translate(0, -280px) rotate(720deg) scale(1); }
+  51.25% { transform: translate(65px, -263px) rotate(781deg) scale(1.1); }
+  54.375% { transform: translate(127px, -244px) rotate(941deg) scale(1.1); }
+  56.25% { transform: translate(181px, -191px) rotate(1035deg) scale(1.1); }
+  58.125%, 76.875% { transform: translate(190px, -146px) rotate(1080deg) scale(1); }
+  79.375% { transform: translate(212px, -103px) rotate(1170deg) scale(1.08); }
+  81.875%, 91.875% { transform: translate(208px, -56px) rotate(1260deg) scale(1); }
+  93.75% { transform: translate(177px, 8px) rotate(1310deg) scale(1.1); }
+  95.625% { transform: translate(126px, 40px) rotate(1370deg) scale(1.05); }
+  98.125% { transform: translate(26px, 6px) rotate(1420deg) scale(0.84); }
+  100% { transform: translate(0, 0) rotate(1440deg) scale(0.72); }
 }
