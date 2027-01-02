@@ -324,12 +324,24 @@ export default function Platform({
           <div className="shell about-grid">
             <div>
               <p className="eyebrow">THE SOLUTIONEERS WAY</p>
-              <h2>
+              <h2
+                className="about-intro"
+                aria-label="We see the whole picture. Then build it."
+              >
                 We see the
                 <br />
                 whole picture.
                 <br />
-                <em>Then build it.</em>
+                <em aria-hidden="true">
+                  {Array.from("Then build it.", (letter, index) => (
+                    <span
+                      key={index}
+                      style={{ animationDelay: `${1000 + index * 55}ms` }}
+                    >
+                      {letter}
+                    </span>
+                  ))}
+                </em>
               </h2>
             </div>
             <div className="about-copy">
