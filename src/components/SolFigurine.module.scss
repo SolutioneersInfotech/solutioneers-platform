@@ -420,37 +420,6 @@
   box-shadow: 0 0 10px rgba(206, 250, 112, 0.55);
 }
 
-/* Mini animated SVG avatar for chat launcher & header */
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  svg {
-    display: block;
-    overflow: visible;
-  }
-}
-
-.avatarSpark {
-  transform-origin: 24px 7px;
-  animation: sparkSpin 12s linear infinite;
-}
-
-.avatarEyes {
-  transform-origin: 24px 25px;
-  animation: eyeBlink 4.6s ease-in-out infinite;
-}
-
-.thinking .avatarSpark {
-  animation: sparkSpin 1.8s linear infinite;
-}
-
-.thinking .avatarEyes {
-  animation: eyePulse 1s ease-in-out infinite;
-}
-
 @keyframes solFloat {
   0%,
   100% {
@@ -551,36 +520,6 @@
   }
 }
 
-@keyframes sparkSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes eyeBlink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.14);
-  }
-}
-
-@keyframes eyePulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
 @media (max-width: 500px) {
   .stage {
     width: 180px;
@@ -606,9 +545,7 @@
   .fxDesign,
   .fxTech span,
   .fxTech i,
-  .fxGrowth span,
-  .avatarSpark,
-  .avatarEyes {
+  .fxGrowth span {
     animation: none;
   }
 

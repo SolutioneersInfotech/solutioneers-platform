@@ -1,0 +1,280 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  background: transparent;
+  user-select: none;
+  pointer-events: none;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.floatRig,
+.headMoodRig,
+.starBob,
+.starSpin,
+.starAura,
+.eyelidUpper,
+.eyelidLower {
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+}
+
+.floatRig {
+  animation: solOccasionalFloat 9.5s ease-in-out infinite;
+}
+
+.headMoodRig {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.starBob {
+  animation: solStarIdleBob 6.8s ease-in-out infinite;
+}
+
+.starAura {
+  opacity: 0.45;
+  transition: opacity 280ms ease;
+}
+
+.eyelidUpper,
+.eyelidLower {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
+.eyelidUpper {
+  animation: solBlink 6.4s ease-in-out infinite;
+}
+
+.eyelidLower {
+  animation: solBlink 6.4s ease-in-out infinite;
+}
+
+/* Mood: idle */
+.moodIdle {
+  .headMoodRig {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* Mood: thinking */
+.moodThinking {
+  .floatRig {
+    animation: solThinkingFloat 5.2s ease-in-out infinite;
+  }
+
+  .headMoodRig {
+    transform: translateY(-1px) rotate(-2deg);
+  }
+
+  .starBob {
+    animation: solStarThinkingLift 2.6s ease-in-out infinite;
+  }
+
+  .starSpin {
+    animation: solStarSpin 2.4s linear infinite;
+  }
+
+  .starAura {
+    animation: solAuraPulse 2.4s ease-in-out infinite;
+  }
+
+  .eyelidUpper {
+    animation-duration: 7.8s;
+  }
+
+  .eyelidLower {
+    animation-duration: 7.8s;
+  }
+}
+
+/* Mood: happy */
+.moodHappy {
+  .headMoodRig {
+    animation: solHappyNod 860ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  .starSpin {
+    animation: solStarHappyPop 860ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  .starAura {
+    animation: solAuraHappyFlash 860ms ease-out 1;
+  }
+}
+
+@keyframes solOccasionalFloat {
+  0%,
+  26%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  42% {
+    transform: translateY(-6px) rotate(-1.6deg);
+  }
+  58% {
+    transform: translateY(-1.2px) rotate(1.1deg);
+  }
+  74% {
+    transform: translateY(0.6px) rotate(0deg);
+  }
+}
+
+@keyframes solThinkingFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.4px) rotate(0.9deg);
+  }
+}
+
+@keyframes solHappyNod {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  18% {
+    transform: translateY(-3.5px) rotate(-1.5deg);
+  }
+  42% {
+    transform: translateY(5.5px) rotate(2.4deg);
+  }
+  66% {
+    transform: translateY(-1.8px) rotate(-0.9deg);
+  }
+  84% {
+    transform: translateY(1.8px) rotate(0.7deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes solStarIdleBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.6px);
+  }
+}
+
+@keyframes solStarThinkingLift {
+  0%,
+  100% {
+    transform: translateY(-1px);
+  }
+  50% {
+    transform: translateY(-3.2px);
+  }
+}
+
+@keyframes solStarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes solStarHappyPop {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  28% {
+    transform: translateY(-4px) rotate(45deg) scale(1.08);
+  }
+  62% {
+    transform: translateY(1px) rotate(60deg) scale(0.98);
+  }
+  100% {
+    transform: translateY(0) rotate(60deg) scale(1);
+  }
+}
+
+@keyframes solAuraPulse {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.56;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes solAuraHappyFlash {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  30% {
+    opacity: 0.58;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+}
+
+@keyframes solBlink {
+  0%,
+  92% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  92.5% {
+    opacity: 1;
+    transform: scaleY(0.05);
+  }
+  94.6%,
+  95.6% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  97.8% {
+    opacity: 1;
+    transform: scaleY(0.05);
+  }
+  98.4%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatRig,
+  .headMoodRig,
+  .starBob,
+  .starSpin,
+  .starAura,
+  .eyelidUpper,
+  .eyelidLower {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .headMoodRig {
+    transform: none !important;
+  }
+
+  .eyelidUpper,
+  .eyelidLower {
+    opacity: 0 !important;
+    transform: scaleY(0) !important;
+  }
+}

@@ -12,7 +12,7 @@ import {
   type SolChatMessage as ChatMessage,
   type SolChatResponse,
 } from "@/lib/chatbot";
-import { SolAvatar } from "@/components/SolFigurine";
+import { SolAvatar } from "@/components/SolHeaderAvatar";
 import SolLauncher from "@/components/SolLauncher";
 import styles from "./Chatbot.module.scss";
 
@@ -388,7 +388,7 @@ export default function Chatbot({
           }}
         >
           <header className={styles.header}>
-            <SolAvatar size={40} mood={avatarMood} />
+            <SolAvatar size={48} mood={avatarMood} />
             <div>
               <h2 id="chat-title">Sol</h2>
               <p className={styles.presence}>
