@@ -15,7 +15,22 @@ function SteeringMark({ active }: { active: boolean }) {
             <clipPath id={id}>
               <path d="M280 149C216 149 180 190 178 241Q175 264 182 282C198 336 362 336 378 282Q385 264 382 241C380 190 344 149 280 149Z" />
             </clipPath>
-            <g transform="translate(-28.4 -23) scale(.28)">
+            <path
+              d="M18 86Q10 57 39 54Q59 54 76 77L64 93H25Z"
+              fill="#25332c"
+              stroke="#697568"
+              strokeWidth="2"
+            />
+            <ellipse
+              cx="36"
+              cy="43"
+              rx="29"
+              ry="25"
+              fill="#25312c"
+              stroke="#65736a"
+              strokeWidth="2"
+            />
+            <g transform="translate(44 43) rotate(7) scale(.217 .28) translate(-280 -235)">
               <image
                 href="/sol-figurine.webp"
                 width="560"
@@ -30,57 +45,81 @@ function SteeringMark({ active }: { active: boolean }) {
               />
             </g>
             <path
-              d="M30 61Q15 65 22 84H78Q85 65 70 61"
+              d="M23 68Q13 89 44 84"
+              fill="none"
+              stroke="#708178"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+            <path
+              d="M23 68Q13 89 44 84"
+              fill="none"
+              stroke="#25332c"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            <ellipse
+              cx="17"
+              cy="46"
+              rx="7"
+              ry="11"
               fill="#25332c"
               stroke="#697568"
               strokeWidth="2"
             />
-            <circle
-              className={styles.rim}
-              cx="50"
-              cy="83"
-              r="23"
-              fill="#101713"
-              stroke="#98b281"
-              strokeWidth="3"
-            />
-            <circle
-              cx="50"
-              cy="83"
-              r="20"
-              fill="none"
-              stroke="#45553c"
-              strokeWidth="2"
-            />
           </g>
         )}
-        <g
-          className={styles.turn}
-          stroke="currentColor"
-          strokeWidth="5"
-          strokeLinecap="round"
-        >
-          <path d="M50 65v36M34.4 74l31.2 18M34.4 92l31.2-18" />
-        </g>
-        {active && (
+        {/* Project the rim, hands and rotating spokes together in one plane. */}
+        <g className={styles.wheel}>
+          {active && (
+            <g className={styles.driver}>
+              <circle
+                className={styles.rim}
+                cx="50"
+                cy="83"
+                r="23"
+                fill="#101713"
+                stroke="#98b281"
+                strokeWidth="3"
+              />
+              <circle
+                cx="50"
+                cy="83"
+                r="20"
+                fill="none"
+                stroke="#45553c"
+                strokeWidth="2"
+              />
+            </g>
+          )}
           <g
-            className={styles.grips}
-            fill="#35443d"
-            stroke="#bbd2a9"
-            strokeWidth="2"
+            className={styles.turn}
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
           >
-            {[27, 73].map((x) => (
-              <g key={x}>
-                <rect x={x - 7} y="73" width="14" height="20" rx="6" />
-                <path
-                  d={`M${x - 4} 79h8m-8 4h8`}
-                  stroke="#9daea3"
-                  strokeLinecap="round"
-                />
-              </g>
-            ))}
+            <path d="M50 65v36M34.4 74l31.2 18M34.4 92l31.2-18" />
           </g>
-        )}
+          {active && (
+            <g
+              className={styles.grips}
+              fill="#35443d"
+              stroke="#bbd2a9"
+              strokeWidth="2"
+            >
+              {[27, 73].map((x) => (
+                <g key={x}>
+                  <rect x={x - 7} y="73" width="14" height="20" rx="6" />
+                  <path
+                    d={`M${x - 4} 79h8m-8 4h8`}
+                    stroke="#9daea3"
+                    strokeLinecap="round"
+                  />
+                </g>
+              ))}
+            </g>
+          )}
+        </g>
       </svg>
     </span>
   );
