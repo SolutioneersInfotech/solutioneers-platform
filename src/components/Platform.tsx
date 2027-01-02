@@ -2,6 +2,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import Chatbot from "@/components/Chatbot";
+import ServiceCard from "./ServiceCard";
 import SiteHeader from "@/components/SiteHeader";
 import ScrollEffects from "@/components/ScrollEffects";
 import { HeroSolStage } from "@/components/SolFigurine";
@@ -27,6 +28,11 @@ const services = [
     label: "Business registration",
     title: "Start with strong foundations.",
     text: "Navigate business setup in India with support for LLP, Private Limited, and NGO registration.",
+    story: [
+      "Missing paperwork can delay registration.",
+      "A late start can hold up contracts.",
+      "We help select a structure and prepare filings.",
+    ],
     tags: ["LLP & Pvt. Ltd.", "NGO registration", "Business setup"],
   },
   {
@@ -34,6 +40,11 @@ const services = [
     label: "Brand & experience design",
     title: "Make your first impression count.",
     text: "Turn what makes your business different into an identity people recognise and experiences they enjoy.",
+    story: [
+      "Your brand looks different on every channel.",
+      "Customers struggle to recognise you.",
+      "We build a shared visual identity and design system.",
+    ],
     tags: ["Logo & identity", "UI/UX design", "Brand strategy"],
   },
   {
@@ -41,6 +52,11 @@ const services = [
     label: "Websites & applications",
     title: "Build your digital front door.",
     text: "Thoughtful websites and custom applications that connect your business with the people who need it.",
+    story: [
+      "Visitors get stuck before checkout.",
+      "Each extra step can cost a sale.",
+      "We test the buying journey and simplify checkout.",
+    ],
     tags: ["Web development", "E-commerce", "Custom software"],
   },
   {
@@ -48,6 +64,11 @@ const services = [
     label: "Marketing & growth",
     title: "Turn visibility into opportunity.",
     text: "Bring your brand to the right audience with a connected approach to content, search, and digital marketing.",
+    story: [
+      "The right buyers can’t find you.",
+      "Traffic alone won’t fill your calendar.",
+      "We target buyer searches and track enquiries.",
+    ],
     tags: ["SEO", "Social media", "Digital campaigns"],
   },
   {
@@ -55,6 +76,11 @@ const services = [
     label: "ERP, CRM & automation",
     title: "Automate the work. Unlock growth.",
     text: "Connect your teams, customer relationships, and operations with software built around the way you work.",
+    story: [
+      "Sales and operations use separate records.",
+      "Orders slip through the gaps.",
+      "We connect your CRM and ERP and automate handoffs.",
+    ],
     tags: ["ERP & CRM", "Integrations", "Workflow automation"],
   },
   {
@@ -62,6 +88,11 @@ const services = [
     label: "AI & automation consulting",
     title: "Less busywork. More momentum.",
     text: "Find where AI can make a practical difference. Explore chatbots, smarter workflows, and connected tools that give your team more time for customers.",
+    story: [
+      "Your team keeps answering the same questions.",
+      "Complex requests wait longer.",
+      "We build an AI assistant that passes tricky cases to people.",
+    ],
     tags: ["AI strategy", "Chatbot experiences", "Smart workflows"],
   },
 ];
@@ -274,26 +305,12 @@ export default function Platform({
           </div>
           <div className="services-grid">
             {services.map(({ icon: Icon, ...s }, index) => (
-              <article className="service-card" key={s.label}>
-                <div className="service-top">
-                  <Icon />
-                  <span>{s.label}</span>
-                </div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <div className="tags">
-                  {s.tags.map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
-                </div>
-                <a
-                  className="service-cta"
-                  href={`/services/${serviceGroups[[0, 1, 2, 1, 4, 3][index]].slug}`}
-                  aria-label={`Explore ${s.label}`}
-                >
-                  Let’s explore <LuPlus />
-                </a>
-              </article>
+              <ServiceCard
+                key={s.label}
+                icon={<Icon />}
+                {...s}
+                href={`/services/${serviceGroups[[0, 1, 2, 1, 4, 3][index]].slug}`}
+              />
             ))}
           </div>
         </section>
