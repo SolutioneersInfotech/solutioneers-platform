@@ -1,78 +1,230 @@
+@mixin driving {
+  .driver {
+    animation: sol-driving-driver var(--active) linear both;
+    animation-play-state: var(--play);
+  }
+
+  .rim {
+    animation: sol-driving-rim var(--active) linear both;
+    animation-play-state: var(--play);
+  }
+
+  .turn {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sol-driving-turn var(--active) linear both;
+    animation-play-state: var(--play);
+  }
+}
+
+@keyframes sol-driving-driver {
+  0%,
+  2% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  11% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+
+  81% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sol-driving-rim {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  8% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+
+  83% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sol-driving-turn {
+  0%,
+  12% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  19% {
+    transform: rotate(-18deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  37% {
+    transform: rotate(142deg);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+
+  47% {
+    transform: rotate(112deg);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.22, 1);
+  }
+
+  69% {
+    transform: rotate(374deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+
+  75% {
+    transform: rotate(357deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
+  }
+
+  79%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .strip {
   background: #141a17;
   border-block: 1px solid var(--line);
   overflow: hidden;
 }
-
 .row {
-  --mark: clamp(11px, 1.55vw, 19px);
-  --sol: clamp(40px, 5vw, 52px);
-  position: relative;
+  --size: clamp(48px, 6.2vw, 80px);
   display: grid;
   grid-template-columns: repeat(4, auto 1fr) auto;
   align-items: center;
-  padding-block: 46px 26px;
+  padding-block: 56px 27px;
   font:
     500 clamp(10px, 1.65vw, 19px)/1.5 Urbanist,
     sans-serif;
   letter-spacing: 0.06em;
 }
-
+.mark {
+  position: relative;
+  color: #809854;
+  height: 1em;
+  svg {
+    position: absolute;
+    width: var(--size);
+    left: 50%;
+    top: 50%;
+    translate: -50% -74.107%;
+    pointer-events: none;
+  }
+  &:not([data-active="true"]) .turn {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0.62);
+  }
+}
 .word {
   white-space: nowrap;
 }
 
-.mark {
-  position: relative;
-  justify-self: center;
-  width: var(--mark);
-  aspect-ratio: 1;
-  color: var(--lime);
-  opacity: 0.6;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: currentColor;
-    mask: url("/solutioneers-spoke.svg") center / contain no-repeat;
+@media (prefers-reduced-motion: no-preference) {
+  .mark[data-active="true"] {
+    @include driving;
+    color: var(--lime);
+    .grips {
+      transform-origin: 50px 83px;
+      animation:
+        sol-driving-driver var(--active) linear both,
+        steer var(--active) ease-in-out both;
+      animation-play-state: var(--play);
+    }
+    svg {
+      animation: wheelSize var(--active) ease-in-out both;
+      animation-play-state: var(--play);
+      transform-origin: 50% 74.107%;
+    }
+  }
+  .mark:has(+ .word[data-state="waiting"]),
+  .word[data-state="waiting"] {
+    opacity: 0;
+  }
+  .word[data-state="revealing"] {
+    animation: reveal var(--active) ease-out both;
+    animation-play-state: var(--play);
   }
 }
 
-.pulse {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  box-shadow:
-    0 0 10px #cefa7066,
-    inset 0 0 7px #cefa7055;
-  opacity: 0;
+// Sol turns the rim in short strokes, letting the central spoke spin freely.
+@keyframes steer {
+  0%,
+  12%,
+  79%,
+  100% {
+    transform: rotate(0deg);
+  }
+  19%,
+  47% {
+    transform: rotate(-23deg);
+  }
+  34%,
+  64% {
+    transform: rotate(32deg);
+  }
+  74% {
+    transform: rotate(-5deg);
+  }
 }
-
-.guide {
-  position: absolute;
-  pointer-events: none;
-  top: calc(46px + 0.75em - var(--mark) / 2 - var(--sol) * 0.82 - 4px);
-  left: calc(var(--sol) / -2);
-  width: var(--sol);
-  height: var(--sol);
-  opacity: 0;
-  filter: drop-shadow(0 3px 5px #cefa7036);
+@keyframes wheelSize {
+  0%,
+  100% {
+    scale: 0.62;
+  }
+  12%,
+  83% {
+    scale: 1;
+  }
 }
-
+@keyframes reveal {
+  0%,
+  69% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  82% {
+    opacity: 1;
+    transform: none;
+    color: var(--lime);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    color: inherit;
+  }
+}
 @media (max-width: 600px) {
   .row {
     font-size: clamp(9px, 2.7vw, 13px);
     letter-spacing: 0.02em;
-    --mark: clamp(9px, 2.8vw, 13px);
+    --size: clamp(36px, 11vw, 50px);
+    padding-block: 36px 20px;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .row {
     padding-block: 25px;
   }
-  .guide {
+  .driver,
+  .grips {
     display: none;
   }
 }

@@ -1,7 +1,6 @@
 ﻿"use client";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import CapabilityStrip from "./CapabilityStrip";
 import Chatbot from "@/components/Chatbot";
 import SiteHeader from "@/components/SiteHeader";
 import ScrollEffects from "@/components/ScrollEffects";
@@ -210,7 +209,7 @@ export default function Platform({
       <SiteHeader />
       <ScrollEffects />
       <main id="main">
-        <section className="hero shell" id="home">
+        <HeroSolStage onActivate={() => setChatOpen(true)}>
           <div>
             <p className="eyebrow">
               <span />
@@ -242,9 +241,7 @@ export default function Platform({
               AI-powered possibilities. Automation that moves you forward.
             </div>
           </div>
-          <HeroSolStage onActivate={() => setChatOpen(true)} />
-        </section>
-        <CapabilityStrip />
+        </HeroSolStage>
         <section className="section shell" id="services">
           <div className="section-heading">
             <div>
