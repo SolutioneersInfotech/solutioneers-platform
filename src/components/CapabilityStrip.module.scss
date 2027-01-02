@@ -1,0 +1,78 @@
+.strip {
+  background: #141a17;
+  border-block: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.row {
+  --mark: clamp(11px, 1.55vw, 19px);
+  --sol: clamp(40px, 5vw, 52px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, auto 1fr) auto;
+  align-items: center;
+  padding-block: 46px 26px;
+  font:
+    500 clamp(10px, 1.65vw, 19px)/1.5 Urbanist,
+    sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+.mark {
+  position: relative;
+  justify-self: center;
+  width: var(--mark);
+  aspect-ratio: 1;
+  color: var(--lime);
+  opacity: 0.6;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask: url("/solutioneers-spoke.svg") center / contain no-repeat;
+  }
+}
+
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  box-shadow:
+    0 0 10px #cefa7066,
+    inset 0 0 7px #cefa7055;
+  opacity: 0;
+}
+
+.guide {
+  position: absolute;
+  pointer-events: none;
+  top: calc(46px + 0.75em - var(--mark) / 2 - var(--sol) * 0.82 - 4px);
+  left: calc(var(--sol) / -2);
+  width: var(--sol);
+  height: var(--sol);
+  opacity: 0;
+  filter: drop-shadow(0 3px 5px #cefa7036);
+}
+
+@media (max-width: 600px) {
+  .row {
+    font-size: clamp(9px, 2.7vw, 13px);
+    letter-spacing: 0.02em;
+    --mark: clamp(9px, 2.8vw, 13px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    padding-block: 25px;
+  }
+  .guide {
+    display: none;
+  }
+}

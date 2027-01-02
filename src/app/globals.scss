@@ -353,24 +353,6 @@ nav > a:hover,
   font-size: 10px;
   letter-spacing: 0.2em;
 }
-.capability-strip {
-  border-block: 1px solid var(--line);
-  background: #141a17;
-}
-.capability-strip > .shell {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding-block: 25px;
-  font-size: 19px;
-  letter-spacing: 0.06em;
-  font-family: Urbanist, sans-serif;
-}
-.capability-strip svg {
-  color: #809854;
-  font-size: 23px;
-}
 .section-heading {
   display: flex;
   align-items: flex-end;
@@ -932,13 +914,6 @@ textarea::placeholder {
   .hero-description {
     max-width: 560px;
   }
-  .capability-strip > .shell {
-    font-size: 13px;
-    gap: 8px;
-  }
-  .capability-strip svg {
-    font-size: 18px;
-  }
   .services-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1064,14 +1039,6 @@ textarea::placeholder {
   }
   .hero {
     padding-bottom: 65px;
-  }
-  .capability-strip > .shell {
-    font-size: 10px;
-    gap: 4px;
-    letter-spacing: 0.03em;
-  }
-  .capability-strip svg {
-    font-size: 13px;
   }
   .section-heading {
     flex-direction: column;

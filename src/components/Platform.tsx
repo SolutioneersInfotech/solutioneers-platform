@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import CapabilityStrip from "./CapabilityStrip";
 import Chatbot from "@/components/Chatbot";
 import SiteHeader from "@/components/SiteHeader";
 import ScrollEffects from "@/components/ScrollEffects";
@@ -243,19 +244,7 @@ export default function Platform({
           </div>
           <HeroSolStage onActivate={() => setChatOpen(true)} />
         </section>
-        <div className="capability-strip">
-          <div className="shell">
-            <span>START.</span>
-            <LuAsterisk />
-            <span>DESIGN.</span>
-            <LuAsterisk />
-            <span>BUILD.</span>
-            <LuAsterisk />
-            <span>GROW.</span>
-            <LuAsterisk />
-            <span>TRANSFORM.</span>
-          </div>
-        </div>
+        <CapabilityStrip />
         <section className="section shell" id="services">
           <div className="section-heading">
             <div>
