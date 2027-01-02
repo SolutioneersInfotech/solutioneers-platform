@@ -845,6 +845,7 @@ nav > a:hover,
   color: var(--muted);
   font-size: 16px;
 }
+.contact-headlines > span { color: inherit; }
 .contact-headlines,
 .contact-messages {
   display: grid;
