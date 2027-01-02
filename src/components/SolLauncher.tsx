@@ -11,7 +11,7 @@ import SolLauncherFigure from "./SolLauncherFigure";
 import styles from "./SolLauncher.module.scss";
 
 const GREETING = "Hey, I’m Sol";
-const DISPLAY_MS = 4_000;
+const DISPLAY_MS = 8_000;
 const DEFAULT_PROMPT_INTERVAL_MS = 30_000;
 
 function isUserTyping(): boolean {
