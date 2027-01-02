@@ -431,10 +431,6 @@ nav > a:hover,
 }
 .service-story {
   padding-bottom: 22px;
-  font-size: 18px;
-  line-height: 1.55;
-  color: var(--text);
-  text-wrap: pretty;
 }
 .service-accessible {
   position: absolute;
@@ -505,7 +501,7 @@ nav > a:hover,
 @keyframes service-flow {
   to { stroke-dashoffset: -102; }
 }
-.service-summary > p {
+.service-body p {
   font-size: 16px;
   line-height: 1.85;
 }
