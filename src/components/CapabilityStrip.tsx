@@ -1,15 +1,26 @@
 "use client";
 
-import { Fragment, useId, type CSSProperties } from "react";
+import { Fragment, useCallback, useId, type CSSProperties } from "react";
 import styles from "./CapabilityStrip.module.scss";
 
 const stages = ["START.", "DESIGN.", "BUILD.", "GROW.", "TRANSFORM."];
 
 function SteeringMark({ active }: { active: boolean }) {
   const id = useId();
+  // Pick one pose per reveal so pausing or re-rendering never changes it.
+  const setPose = useCallback(
+    (svg: SVGSVGElement | null) => {
+      if (!svg || !active) return;
+      const lean = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 2);
+      svg.style.setProperty("--lean", `${lean}deg`);
+      svg.style.setProperty("--tilt", `${-8 - Math.random() * 12}deg`);
+      svg.style.setProperty("--depth", String(0.64 + Math.random() * 0.17));
+    },
+    [active],
+  );
   return (
     <span className={styles.mark} data-active={active} aria-hidden="true">
-      <svg viewBox="0 0 100 112">
+      <svg ref={setPose} viewBox="0 0 100 112">
         {active && (
           <g className={styles.driver}>
             <clipPath id={id}>
@@ -69,29 +80,8 @@ function SteeringMark({ active }: { active: boolean }) {
             />
           </g>
         )}
-        {/* Project the rim, hands and rotating spokes together in one plane. */}
+        {/* Project the hands and rotating spokes together in one plane. */}
         <g className={styles.wheel}>
-          {active && (
-            <g className={styles.driver}>
-              <circle
-                className={styles.rim}
-                cx="50"
-                cy="83"
-                r="23"
-                fill="#101713"
-                stroke="#98b281"
-                strokeWidth="3"
-              />
-              <circle
-                cx="50"
-                cy="83"
-                r="20"
-                fill="none"
-                stroke="#45553c"
-                strokeWidth="2"
-              />
-            </g>
-          )}
           <g
             className={styles.turn}
             stroke="currentColor"
@@ -107,7 +97,7 @@ function SteeringMark({ active }: { active: boolean }) {
               stroke="#bbd2a9"
               strokeWidth="2"
             >
-              {[27, 73].map((x) => (
+              {[30, 70].map((x) => (
                 <g key={x}>
                   <rect x={x - 7} y="73" width="14" height="20" rx="6" />
                   <path
