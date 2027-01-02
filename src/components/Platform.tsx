@@ -1,5 +1,11 @@
 ﻿"use client";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import Chatbot from "@/components/Chatbot";
 import ServiceCard from "./ServiceCard";
@@ -21,6 +27,19 @@ import {
 } from "react-icons/lu";
 import { products } from "@/lib/products";
 import ProductCarousel from "@/components/ProductCarousel";
+function GlowPhrase({ children }: { children: string }) {
+  return (
+    <span>
+      {children.split(" ").map((word, index) => (
+        <Fragment key={index}>
+          {index > 0 && " "}
+          <span>{word}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 const services = [
   {
     icon: LuBuilding2,
@@ -346,8 +365,9 @@ export default function Platform({
             <div className="about-copy">
               <p className="large-copy">
                 A great business needs more than a great website. It needs the{" "}
-                <span>right foundations</span>, a <span>clear identity</span>,
-                and <span>systems that work together</span>.
+                <GlowPhrase>right foundations</GlowPhrase>, a{" "}
+                <GlowPhrase>clear identity</GlowPhrase>, and{" "}
+                <GlowPhrase>systems that work together</GlowPhrase>.
               </p>
               <p>
                 That’s why Solutioneers brings business setup, creative

@@ -610,42 +610,40 @@ nav > a:hover,
   font-size: 14px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .about-copy.awaiting-intro .principles svg {
-    opacity: 0;
+  // Scale each word in place so longer phrases can still wrap naturally.
+  .about-copy .large-copy > span > span {
+    display: inline-block;
   }
   .about-copy.highlight-sequence {
     $glow: 1.15s;
-    .large-copy span {
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-      border-radius: 0.2em;
+    $pause: 4s;
+    .large-copy > span > span {
       animation: phrase-glow $glow ease-in-out;
     }
-    .principles path {
-      stroke-dasharray: 1;
-      animation: draw-principle 440ms ease-out backwards;
+    .principles svg {
+      animation: principle-pulse 480ms ease-in-out;
     }
     @for $i from 1 through 3 {
-      .large-copy span:nth-child(#{$i}) {
+      .large-copy > span:nth-child(#{$i}) > span {
         animation-delay: ($i - 1) * $glow;
       }
-      .principles > div:nth-child(#{$i}) path {
-        animation-delay: 3 * $glow + ($i - 1) * 550ms;
+      .principles > div:nth-child(#{$i}) svg {
+        animation-delay: 3 * $glow + $pause + ($i - 1) * 550ms;
       }
     }
   }
 }
 @keyframes phrase-glow {
   30%, 65% {
-    background: #f1ffbd;
-    box-shadow: 0 0 0 0.08em #f1ffbd, 0 0 0.65em 0.16em #ffffe0c9;
-    color: #11220c;
+    transform: scale(1.04);
+    text-shadow: 0 0 1px var(--lime), 0 0 3px #9ce92c, 0 0 7px #a2ff29;
   }
 }
-@keyframes draw-principle {
-  from { stroke-dashoffset: 1; opacity: 0; }
-  15% { opacity: 1; }
-  to { stroke-dashoffset: 0; opacity: 1; }
+@keyframes principle-pulse {
+  45% {
+    transform: scale(1.35);
+    stroke-width: 2.6;
+  }
 }
 .about-section .text-link:hover {
   color: #4f702d;
