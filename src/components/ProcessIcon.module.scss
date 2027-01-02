@@ -1,0 +1,123 @@
+.check {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voice path,
+  .bars path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: listen 4s ease-in-out infinite;
+    @for $i from 2 through 4 {
+      &:nth-child(#{$i}) {
+        animation-delay: ($i - 1) * 130ms;
+      }
+    }
+  }
+  .bars path {
+    transform-origin: bottom;
+    animation-name: grow;
+    animation-duration: 6s;
+  }
+  .route,
+  .trend,
+  .check {
+    stroke-dasharray: 1;
+    animation: trace 6s ease-in-out infinite;
+  }
+  .route {
+    animation-delay: -4s;
+  }
+  .trend {
+    animation-delay: 1s;
+  }
+  .code {
+    animation: build 6s ease-in-out infinite;
+  }
+  .check {
+    animation-name: approve;
+  }
+}
+@keyframes listen {
+  0%,
+  16%,
+  36%,
+  62%,
+  100% {
+    transform: scaleY(1);
+  }
+  8%,
+  46% {
+    transform: scaleY(1.65);
+  }
+  26%,
+  54% {
+    transform: scaleY(0.5);
+  }
+}
+@keyframes trace {
+  0%,
+  75%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  84% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  85% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  88% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  99% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes build {
+  0%,
+  24%,
+  76%,
+  100% {
+    opacity: 1;
+  }
+  32%,
+  68% {
+    opacity: 0;
+  }
+}
+@keyframes approve {
+  0%,
+  32% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  33% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  48%,
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  68%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes grow {
+  0%,
+  66%,
+  100% {
+    transform: scaleY(1);
+  }
+  78% {
+    transform: scaleY(0.35);
+  }
+}
