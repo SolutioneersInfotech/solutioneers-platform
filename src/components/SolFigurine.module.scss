@@ -554,3 +554,52 @@
     transform: none !important;
   }
 }
+
+// Cover the printed mark only on the hero artwork.
+.imageFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle closest-side at 50% 18.57%, #1c2223 32%, transparent 48%);
+  pointer-events: none;
+}
+
+.badgeLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.badge {
+  transform-origin: 0 0;
+  transform: scale(0.72);
+  filter: drop-shadow(0 0 6px #caff6699);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: flutter linear both;
+  }
+}
+
+@keyframes flutter {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.72); }
+  5% { transform: translate(-49px, 28px) rotate(80deg) scale(0.9); }
+  10% { transform: translate(-130px, 38px) rotate(180deg) scale(1.1); }
+  15% { transform: translate(-193px, -10px) rotate(270deg) scale(1.1); }
+  19% { transform: translate(-210px, -78px) rotate(339deg) scale(1.1); }
+  22%, 36% { transform: translate(-202px, -106px) rotate(360deg) scale(1); }
+  40% { transform: translate(-174px, -151px) rotate(390deg) scale(1.1); }
+  45% { transform: translate(-144px, -244px) rotate(465deg) scale(1.1); }
+  49% { transform: translate(-66px, -282px) rotate(525deg) scale(1.1); }
+  54% { transform: translate(42px, -260px) rotate(600deg) scale(1.1); }
+  58% { transform: translate(127px, -244px) rotate(655deg) scale(1.1); }
+  61% { transform: translate(181px, -191px) rotate(700deg) scale(1.1); }
+  64%, 79% { transform: translate(190px, -146px) rotate(720deg) scale(1); }
+  83% { transform: translate(209px, -92px) rotate(765deg) scale(1.1); }
+  88% { transform: translate(180px, 4px) rotate(870deg) scale(1.1); }
+  92% { transform: translate(126px, 40px) rotate(965deg) scale(1.05); }
+  97% { transform: translate(26px, 6px) rotate(1050deg) scale(0.84); }
+  100% { transform: translate(0, 0) rotate(1080deg) scale(0.72); }
+}
