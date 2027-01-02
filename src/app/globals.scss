@@ -387,6 +387,10 @@ nav > a:hover,
   transform: translateY(-4px);
 }
 .service-top {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -395,6 +399,14 @@ nav > a:hover,
 .service-top svg {
   font-size: 25px;
   color: var(--lime);
+}
+.service-top svg:last-child {
+  margin-left: auto;
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+.service-top[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
 }
 .service-top span {
   font-size: 14px;
@@ -406,10 +418,35 @@ nav > a:hover,
   max-width: 280px;
   line-height: 1.25;
 }
-.service-card > p {
-  font-size: 16px;
-  color: var(--muted);
+.service-body {
+  display: grid;
   margin-top: 18px;
+  color: var(--muted);
+}
+.service-body > div {
+  grid-area: 1 / 1;
+}
+.service-body > [aria-hidden="true"]:not(.service-typing) {
+  visibility: hidden;
+}
+.service-story {
+  font-size: 14px;
+  line-height: 1.5;
+  padding-bottom: 22px;
+}
+.service-story p + p {
+  margin-top: 9px;
+}
+.service-story strong {
+  color: var(--lime);
+  font-weight: 600;
+  margin-right: 4px;
+}
+.service-story:has(+ .service-typing) {
+  opacity: 0;
+}
+.service-summary > p {
+  font-size: 16px;
   line-height: 1.85;
 }
 .tags {
