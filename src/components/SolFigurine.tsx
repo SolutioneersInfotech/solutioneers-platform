@@ -119,6 +119,7 @@ export function HeroSolStage({
         <HeroArtwork
           onActivate={onActivate}
           activeIndex={active ? Math.floor(beat / 2) : -1}
+          stopped={stopped}
           setPaused={setPaused}
           jumpToCheckpoint={(i) => {
             setPaused(false);
@@ -134,11 +135,13 @@ export function HeroSolStage({
 function HeroArtwork({
   onActivate,
   activeIndex,
+  stopped,
   setPaused,
   jumpToCheckpoint,
 }: {
   onActivate: () => void;
   activeIndex: number;
+  stopped: boolean;
   setPaused: (paused: boolean) => void;
   jumpToCheckpoint: (index: number) => void;
 }) {
@@ -272,6 +275,32 @@ function HeroArtwork({
                     sizes="216px"
                     className={styles.figurineImg}
                   />
+                  {/* Keep the chest anchor in the bitmap's coordinate system through tilt and resize. */}
+                  <svg
+                    aria-hidden="true"
+                    className={styles.badgeLayer}
+                    viewBox="0 0 560 560"
+                    focusable="false"
+                  >
+                    <g transform={activeIndex % 2 === 1 ? "translate(280 361) scale(-1 1)" : "translate(280 361)"}>
+                      <g
+                        key={activeCheckpoint?.key ?? "rest"}
+                        className={styles.badge}
+                        style={{
+                          animationName: activeCheckpoint ? undefined : "none",
+                          animationDuration: `${ACTIVE_MS}ms`,
+                          animationPlayState: stopped ? "paused" : "running",
+                        }}
+                      >
+                        <path
+                          d="M0 -24V24M-21 -12L21 12M-21 12L21 -12"
+                          stroke="#d9ff89"
+                          strokeWidth="7"
+                          strokeLinecap="round"
+                        />
+                      </g>
+                    </g>
+                  </svg>
                 </span>
               </span>
             </span>
