@@ -33,7 +33,7 @@ function GlowPhrase({ children }: { children: string }) {
       {children.split(" ").map((word, index) => (
         <Fragment key={index}>
           {index > 0 && " "}
-          <span>{word}</span>
+          <span data-word={word}>{word}</span>
         </Fragment>
       ))}
     </span>

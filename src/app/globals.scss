@@ -610,13 +610,20 @@ nav > a:hover,
   font-size: 14px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  // Scale each word in place so longer phrases can still wrap naturally.
+  // Reserve the semibold width so the line breaks stay fixed.
   .about-copy .large-copy > span > span {
     display: inline-block;
+    &::before {
+      content: attr(data-word);
+      display: block;
+      height: 0;
+      visibility: hidden;
+      font-weight: 600;
+    }
   }
   .about-copy.highlight-sequence {
     $glow: 1.15s;
-    $pause: 4s;
+    $pause: 2s;
     .large-copy > span > span {
       animation: phrase-glow $glow ease-in-out;
     }
@@ -628,15 +635,15 @@ nav > a:hover,
         animation-delay: ($i - 1) * $glow;
       }
       .principles > div:nth-child(#{$i}) svg {
-        animation-delay: 3 * $glow + $pause + ($i - 1) * 550ms;
+        animation-delay: 3 * $glow + $i * $pause;
       }
     }
   }
 }
 @keyframes phrase-glow {
   30%, 65% {
-    transform: scale(1.04);
-    text-shadow: 0 0 1px var(--lime), 0 0 3px #9ce92c, 0 0 7px #a2ff29;
+    font-weight: 600;
+    text-shadow: 0 0 2px #efffc3, 0 0 5px #baff5a99;
   }
 }
 @keyframes principle-pulse {

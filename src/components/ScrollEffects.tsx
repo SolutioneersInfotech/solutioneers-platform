@@ -11,10 +11,13 @@ function prepareAboutSequence() {
 
   const startWhenCentred = () => {
     const { top, height } = copy.getBoundingClientRect();
+    if (top >= window.innerHeight || top + height <= 0) {
+      copy.classList.replace("highlight-sequence", "awaiting-intro");
+      return;
+    }
     const distance = top + height / 2 - window.innerHeight / 2;
     if (Math.abs(distance) > window.innerHeight * 0.18) return;
     copy.classList.replace("awaiting-intro", "highlight-sequence");
-    controller.abort();
   };
 
   lastLetter.addEventListener(
