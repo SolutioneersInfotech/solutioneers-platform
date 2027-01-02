@@ -17,6 +17,7 @@ import {
 interface ContactEmailProps {
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   service: string;
   budget: string;
@@ -30,6 +31,7 @@ const baseUrl = process.env.VERCEL_URL
 export const ContactEmail = ({
   name,
   email,
+  phone,
   company,
   service,
   budget,
@@ -55,6 +57,13 @@ export const ContactEmail = ({
               <Link href={`mailto:${email}`}>{email}</Link>
             </Text>
           </Row>
+
+          {phone && (
+            <Row>
+              <Text style={label}>Phone:</Text>
+              <Text style={value}>{phone}</Text>
+            </Row>
+          )}
 
           {company && (
             <Row>
@@ -100,6 +109,10 @@ function formatService(service: string): string {
     'mobile-app-development': 'Mobile App Development',
     'ui-ux-design': 'UI/UX Design',
     'digital-marketing': 'Digital Marketing',
+    'devops-devsecops': 'DevOps & DevSecOps',
+    'security-audit': 'Security Audit',
+    'data-science': 'Data Science',
+    'machine-learning': 'Machine Learning',
     'seo-services': 'SEO Services',
     other: 'Other',
   };

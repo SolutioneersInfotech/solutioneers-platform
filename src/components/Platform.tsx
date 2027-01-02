@@ -108,6 +108,13 @@ export default function Platform({
   onlineContactAvailable: boolean;
   articlePreview: ReactNode;
 }) {
+  const [step, setStep] = useState(0);
+  const stepTitle = useRef<HTMLHeadingElement>(null);
+  function changeStep(next: number) {
+    setStep(next);
+    setStatus("idle");
+    requestAnimationFrame(() => stepTitle.current?.focus());
+  }
   const [enquiryMessage, setEnquiryMessage] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const enquiryRef = useRef<HTMLTextAreaElement>(null);
@@ -126,7 +133,7 @@ export default function Platform({
     const budget = (form.elements.namedItem("budget") as HTMLSelectElement)
       .selectedOptions[0].text;
     const subject = `Solutioneers enquiry: ${service}`;
-    const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany: ${data.company || "Not provided"}\nService: ${service}\nBudget: ${budget}\n\n${data.message}`;
+    const body = `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone || "Not provided"}\nCompany: ${data.company || "Not provided"}\nService: ${service}\nBudget: ${budget}\n\n${data.message}`;
     setDraftHref(
       `mailto:info@solutioneers.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
     );
@@ -136,6 +143,10 @@ export default function Platform({
     event.preventDefault();
     if (status === "sending") return;
     const form = event.currentTarget;
+    if (step < 2) {
+      changeStep(step + 1);
+      return;
+    }
     const data = Object.fromEntries(new FormData(form));
     if (!onlineContactAvailable) {
       prepareEmailDraft(form, data);
@@ -184,6 +195,7 @@ export default function Platform({
         throw new Error("Submission failed");
       }
       setStatus("success");
+      setStep(0);
       form.reset();
       setEnquiryMessage("");
       submissionRef.current = null;
@@ -487,43 +499,33 @@ export default function Platform({
               </span>
             </div>
             <form className="contact-form" onSubmit={submit}>
-              <h3>Tell us what you have in mind.</h3>
-              <div className="form-row">
+              <span className="contact-progress">Step {step + 1} of 3</span>
+              <h3 ref={stepTitle} tabIndex={-1}>
+                {
+                  [
+                    "What are you looking to build?",
+                    "How can we reach you?",
+                    "Organisation and budget",
+                  ][step]
+                }
+              </h3>
+              <div hidden={step !== 0}>
                 <label>
-                  Your name *
-                  <input
-                    name="name"
-                    autoComplete="name"
-                    placeholder="Full name"
-                    required
-                    maxLength={100}
+                  A little about your project *
+                  <textarea
+                    ref={enquiryRef}
+                    name="message"
+                    value={enquiryMessage}
+                    onChange={(event) => setEnquiryMessage(event.target.value)}
+                    placeholder="What are you looking to build or improve?"
+                    required={step === 0}
+                    rows={4}
+                    maxLength={5000}
                   />
                 </label>
-                <label>
-                  Email address *
-                  <input
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@company.com"
-                    required
-                    maxLength={254}
-                  />
-                </label>
-              </div>
-              <label>
-                Company / organisation
-                <input
-                  name="company"
-                  autoComplete="organization"
-                  placeholder="Your organisation’s name"
-                  maxLength={200}
-                />
-              </label>
-              <div className="form-row">
                 <label>
                   I’m interested in *
-                  <select name="service" required defaultValue="">
+                  <select name="service" required={step === 0} defaultValue="">
                     <option value="" disabled>
                       Select a service
                     </option>
@@ -537,11 +539,61 @@ export default function Platform({
                     <option value="seo-services">SEO services</option>
                     <option value="other">ERP, CRM & custom software</option>
                     <option value="other">AI & automation</option>
+                    <option value="devops-devsecops">DevOps & DevSecOps</option>
+                    <option value="security-audit">Security Audit</option>
+                    <option value="data-science">Data Science</option>
+                    <option value="machine-learning">Machine Learning</option>
                   </select>
+                </label>
+              </div>
+              <div hidden={step !== 1}>
+                <div className="form-row">
+                  <label>
+                    Your name *
+                    <input
+                      name="name"
+                      autoComplete="name"
+                      placeholder="Full name"
+                      required={step === 1}
+                      maxLength={100}
+                    />
+                  </label>
+                  <label>
+                    Email address *
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@company.com"
+                      required={step === 1}
+                      maxLength={254}
+                    />
+                  </label>
+                </div>
+                <label>
+                  Phone number
+                  <input
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    placeholder="Include country code"
+                    maxLength={32}
+                  />
+                </label>
+              </div>
+              <div hidden={step !== 2}>
+                <label>
+                  Company / organisation
+                  <input
+                    name="company"
+                    autoComplete="organization"
+                    placeholder="Your organisation’s name"
+                    maxLength={200}
+                  />
                 </label>
                 <label>
                   Estimated budget *
-                  <select name="budget" required defaultValue="">
+                  <select name="budget" required={step === 2} defaultValue="">
                     <option value="" disabled>
                       Select a range
                     </option>
@@ -554,36 +606,34 @@ export default function Platform({
                   </select>
                 </label>
               </div>
-              <label>
-                A little about your project *
-                <textarea
-                  ref={enquiryRef}
-                  name="message"
-                  value={enquiryMessage}
-                  onChange={(event) => setEnquiryMessage(event.target.value)}
-                  placeholder="What are you looking to build or improve?"
-                  required
-                  rows={4}
-                  maxLength={5000}
-                />
-              </label>
               <p className="form-note">
                 {onlineContactAvailable
                   ? "We’ll use these details to respond to your enquiry."
                   : "Online delivery is being set up. We’ll prepare a prefilled email for you to send."}
               </p>
-              <button
-                className="button"
-                type="submit"
-                disabled={status === "sending"}
-              >
-                {status === "sending"
-                  ? "Sending your enquiry…"
-                  : onlineContactAvailable
-                    ? "Start the conversation"
-                    : "Prepare email enquiry"}
-                <LuPlus />
-              </button>
+              <div className="contact-actions">
+                {step > 0 && (
+                  <button
+                    type="button"
+                    disabled={status === "sending"}
+                    onClick={() => changeStep(step - 1)}
+                  >
+                    Back
+                  </button>
+                )}
+                <button
+                  className="button"
+                  type="submit"
+                  disabled={status === "sending"}
+                >
+                  {status === "sending"
+                    ? "Sending your enquiry…"
+                    : ["Start the conversation", "Next", "Submit to Team"][
+                        step
+                      ]}
+                  <LuPlus />
+                </button>
+              </div>
               <div aria-live="polite" role="status">
                 {status === "success" && (
                   <p className="form-success">
@@ -664,6 +714,7 @@ export default function Platform({
         onOpenChange={setChatOpen}
         onlineContactAvailable={onlineContactAvailable}
         onEnquire={(message) => {
+          setStep(0);
           setEnquiryMessage((previous) =>
             previous ? `${previous}\n\n${message}`.slice(0, 5000) : message,
           );
@@ -674,7 +725,9 @@ export default function Platform({
               ? "instant"
               : "smooth",
           });
-          enquiryRef.current?.focus({ preventScroll: true });
+          requestAnimationFrame(() =>
+            enquiryRef.current?.focus({ preventScroll: true }),
+          );
         }}
       />
     </>
