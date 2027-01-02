@@ -67,7 +67,7 @@ const CHECKPOINTS: HeroCheckpoint[] = [
 
 // Keep the original flight speed while extending the holds in flutter.
 const ACTIVE_MS = 6_080;
-const SLEEP_MS = 6_000;
+const SLEEP_MS = 2_000;
 
 export function HeroSolStage({
   onActivate,
