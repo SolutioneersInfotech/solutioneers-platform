@@ -483,10 +483,11 @@ export default function Platform({
                 <br />
                 <em>a conversation.</em>
               </h2>
-              <p>
-                Have an idea, a challenge, or a “what if”?
-                <br />
-                We’d love to hear it.
+              <p className="contact-messages">
+                <span>Have an idea? Let’s talk.</span>
+                <span>Get your first draft in days, not weeks.</span>
+                <span>Your first consultation is on us.</span>
+                <span>Start free.</span>
               </p>
               <a className="contact-email" href="mailto:info@solutioneers.in">
                 info@solutioneers.in

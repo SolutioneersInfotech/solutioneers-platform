@@ -677,6 +677,36 @@ nav > a:hover,
   color: var(--muted);
   font-size: 16px;
 }
+.contact-messages {
+  display: grid;
+
+  > span {
+    grid-area: 1 / 1;
+    text-wrap: balance;
+  }
+
+  > span:not(:first-child) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > span {
+      animation: contact-dissolve 16s ease-in-out infinite;
+    }
+
+    // Negative delays put every line on the same timeline from first paint.
+    @for $i from 2 through 4 {
+      > span:nth-child(#{$i}) {
+        animation-delay: ($i - 5) * 4s;
+      }
+    }
+  }
+}
+
+@keyframes contact-dissolve {
+  0%, 20%, 100% { opacity: 1; }
+  25%, 95% { opacity: 0; }
+}
 .contact-email {
   display: block;
   width: fit-content;
