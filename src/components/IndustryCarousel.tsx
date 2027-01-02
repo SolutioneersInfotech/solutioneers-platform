@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -161,6 +162,13 @@ export default function IndustryCarousel() {
                   tabIndex={copy === 1 ? -1 : undefined}
                   prefetch={false}
                 >
+                  <Image
+                    className={styles.photo}
+                    src={`/industries/${industry.slug}.webp`}
+                    alt=""
+                    fill
+                    unoptimized
+                  />
                   <span className="industry-number">
                     {String(index + 1).padStart(2, "0")} /
                   </span>
