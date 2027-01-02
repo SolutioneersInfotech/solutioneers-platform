@@ -549,6 +549,33 @@ nav > a:hover,
 .about-section em {
   color: #577a2f;
 }
+// Reserve the full headline so the second line never moves surrounding content.
+.about-intro em span {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-intro.reveal-ready {
+    opacity: 1;
+    translate: none;
+  }
+  .about-intro.reveal-ready:not(.is-visible) em {
+    opacity: 0;
+  }
+  .about-intro.is-visible em span {
+    position: relative;
+    animation: build-letter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+}
+@keyframes build-letter {
+  from {
+    opacity: 0;
+    left: 0.45em;
+  }
+  to {
+    opacity: 1;
+    left: 0;
+  }
+}
 .about-copy > .large-copy {
   font-size: 24px;
   line-height: 1.5;
