@@ -845,6 +845,8 @@ nav > a:hover,
   color: var(--muted);
   font-size: 16px;
 }
+.contact-headlines > span { color: inherit; }
+.contact-headlines,
 .contact-messages {
   display: grid;
 
@@ -856,24 +858,29 @@ nav > a:hover,
   > span:not(:first-child) {
     opacity: 0;
   }
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    > span {
-      animation: contact-dissolve 16s ease-in-out infinite;
-    }
-
-    // Negative delays put every line on the same timeline from first paint.
-    @for $i from 2 through 4 {
-      > span:nth-child(#{$i}) {
-        animation-delay: ($i - 5) * 4s;
+// Each headline spans two four-second messages on the same timeline.
+@media (prefers-reduced-motion: no-preference) {
+  @each $group, $count in (headlines: 3, messages: 6) {
+    .contact-#{$group} > span {
+      animation: contact-#{$group} 24s ease-in-out infinite;
+      @for $i from 2 through $count {
+        &:nth-child(#{$i}) {
+          animation-delay: calc(24s * ($i - 1) / $count - 24s);
+        }
       }
     }
   }
 }
 
-@keyframes contact-dissolve {
-  0%, 20%, 100% { opacity: 1; }
-  25%, 95% { opacity: 0; }
+@keyframes contact-headlines {
+  0%, 30%, 100% { opacity: 1; }
+  33.333%, 96.667% { opacity: 0; }
+}
+@keyframes contact-messages {
+  0%, 13.333%, 100% { opacity: 1; }
+  16.667%, 96.667% { opacity: 0; }
 }
 .contact-email {
   display: block;

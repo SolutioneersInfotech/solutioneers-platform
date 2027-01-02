@@ -503,57 +503,34 @@ export default function Platform({
             ))}
           </div>
         </section>
-        <section className="section industries-section" id="industries">
-          <div className="shell">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">YOUR WORLD. OUR NEXT CHALLENGE.</p>
-                <h2>
-                  Different industries.
-                  <br />
-                  <em>Shared ambition.</em>
-                </h2>
-              </div>
-              <p>
-                Technology starts with understanding your business. Explore the
-                possibilities for your industry.
-              </p>
-            </div>
-            <IndustryCarousel />
-          </div>
-        </section>
-        <section className="section shell" id="insights">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">THE SOLUTIONEERS JOURNAL</p>
-              <h2>
-                Ideas for your
-                <br />
-                <em>next move.</em>
-              </h2>
-            </div>
-            <Link className="text-link" href="/articles">
-              Explore all articles <LuPlus />
-            </Link>
-          </div>
-          {articlePreview}
-        </section>
         <section className="contact-section" id="contact">
           <div className="shell contact-grid">
             <div>
               <p className="eyebrow">LET’S MAKE IT HAPPEN</p>
-              <h2>
-                Your next chapter
-                <br />
-                starts with
-                <br />
-                <em>a conversation.</em>
+              <h2 className="contact-headlines">
+                <span>
+                  Your next chapter<br />
+                  starts with<br />
+                  <em>a conversation.</em>
+                </span>
+                <span aria-hidden="true">
+                  From idea to<br />
+                  first draft<br />
+                  <em>in days.</em>
+                </span>
+                <span aria-hidden="true">
+                  Agile sprints.<br />
+                  Weekly reports.<br />
+                  <em>We ship often.</em>
+                </span>
               </h2>
               <p className="contact-messages">
                 <span>Have an idea? Let’s talk.</span>
-                <span>Get your first draft in days, not weeks.</span>
                 <span>Your first consultation is on us.</span>
+                <span>Get your first draft in days, not weeks.</span>
                 <span>Start free.</span>
+                <span>Connect with your team anytime.</span>
+                <span>Continuous delivery brings you each update as it’s ready.</span>
               </p>
               <a className="contact-email" href="mailto:info@solutioneers.in">
                 info@solutioneers.in
@@ -724,6 +701,41 @@ export default function Platform({
                 )}
               </div>
             </form>
+          </div>
+        </section>
+        <section className="section shell" id="insights">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">THE SOLUTIONEERS JOURNAL</p>
+              <h2>
+                Ideas for your
+                <br />
+                <em>next move.</em>
+              </h2>
+            </div>
+            <Link className="text-link" href="/articles">
+              Explore all articles <LuPlus />
+            </Link>
+          </div>
+          {articlePreview}
+        </section>
+        <section className="section industries-section" id="industries">
+          <div className="shell">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">YOUR WORLD. OUR NEXT CHALLENGE.</p>
+                <h2>
+                  Different industries.
+                  <br />
+                  <em>Shared ambition.</em>
+                </h2>
+              </div>
+              <p>
+                Technology starts with understanding your business. Explore the
+                possibilities for your industry.
+              </p>
+            </div>
+            <IndustryCarousel />
           </div>
         </section>
       </main>
