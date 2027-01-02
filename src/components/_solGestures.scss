@@ -1,0 +1,161 @@
+@use "sass:math";
+
+@function pct($s) {
+  @return math.percentage(math.div($s, 30));
+}
+
+@mixin idle {
+  .robot,
+  .waveArm,
+  .star,
+  .wink,
+  .jet {
+    transform-box: view-box;
+  }
+
+  .robot {
+    transform-origin: 280px 300px;
+    animation: idleRobot 30s ease-in-out infinite;
+  }
+
+  .waveArm {
+    transform-origin: 395px 328px;
+    animation: idleWave 30s ease-in-out infinite;
+  }
+
+  .star {
+    transform-origin: 280px 104px;
+    animation: idleStar 30s ease-in-out infinite;
+  }
+
+  .wink {
+    transform-origin: 319px 247px;
+    animation: idleWink 30s ease-in-out infinite;
+  }
+
+  .jet {
+    transform-origin: 280px 460px;
+    opacity: 0;
+    animation: idleJet 30s ease-in-out infinite;
+  }
+
+  @keyframes idleRobot {
+    0%,
+    #{pct(5)},
+    #{pct(6)},
+    #{pct(11)},
+    #{pct(12)},
+    #{pct(23)},
+    #{pct(24)},
+    #{pct(29)},
+    100% {
+      transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    }
+    #{pct(5.2)},
+    #{pct(5.8)} {
+      transform: translate(0, 0) rotate(-2deg) scale(1, 1);
+    }
+    #{pct(11.28)},
+    #{pct(11.72)} {
+      transform: translate(-8px, 0) rotate(-12deg) scale(1, 1);
+    }
+    #{pct(23.14)} {
+      transform: translate(0, 5px) rotate(0deg) scale(1.03, 0.96);
+    }
+    #{pct(23.42)} {
+      transform: translate(0, -38px) rotate(0deg) scale(0.98, 1.03);
+    }
+    #{pct(23.68)} {
+      transform: translate(0, -30px) rotate(0deg) scale(0.99, 1.01);
+    }
+    #{pct(23.9)} {
+      transform: translate(0, 3px) rotate(0deg) scale(1.02, 0.98);
+    }
+    #{pct(29.25)} {
+      transform: translate(-4px, -3px) rotate(-4deg) scale(1, 1);
+    }
+    #{pct(29.5)} {
+      transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    }
+    #{pct(29.75)} {
+      transform: translate(4px, -3px) rotate(4deg) scale(1, 1);
+    }
+  }
+
+  @keyframes idleWave {
+    0%,
+    #{pct(5)},
+    #{pct(6)},
+    100% {
+      transform: rotate(0deg);
+    }
+    #{pct(5.2)} {
+      transform: rotate(-122deg);
+    }
+    #{pct(5.4)} {
+      transform: rotate(-94deg);
+    }
+    #{pct(5.6)} {
+      transform: rotate(-124deg);
+    }
+    #{pct(5.8)} {
+      transform: rotate(-96deg);
+    }
+  }
+
+  @keyframes idleStar {
+    0%,
+    #{pct(17)},
+    #{pct(18)},
+    #{pct(29)} {
+      transform: rotate(0deg);
+    }
+    #{pct(17.25)} {
+      transform: rotate(16deg);
+    }
+    #{pct(17.65)} {
+      transform: rotate(18deg);
+    }
+    #{pct(29.5)} {
+      transform: rotate(180deg) scale(1.38);
+    }
+    #{pct(30)} {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+
+  @keyframes idleWink {
+    0%,
+    #{pct(17)},
+    #{pct(18)},
+    100% {
+      transform: scaleY(1);
+    }
+    #{pct(17.18)},
+    #{pct(17.72)} {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes idleJet {
+    0%,
+    #{pct(23.12)},
+    #{pct(23.92)},
+    100% {
+      opacity: 0;
+      transform: scale(0.5, 0.35);
+    }
+    #{pct(23.28)} {
+      opacity: 1;
+      transform: scale(1.06, 1.18);
+    }
+    #{pct(23.48)} {
+      opacity: 0.8;
+      transform: scale(0.92, 0.94);
+    }
+    #{pct(23.68)} {
+      opacity: 1;
+      transform: scale(1.08, 1.2);
+    }
+  }
+}

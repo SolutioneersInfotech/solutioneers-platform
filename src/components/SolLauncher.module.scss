@@ -1,3 +1,5 @@
+@use "./solGestures";
+
 .launcherWrap {
   width: fit-content;
   pointer-events: auto;
@@ -31,6 +33,7 @@
   background: rgba(18, 26, 21, 0.88);
 }
 
+.greeting,
 .popoverPromptBtn {
   border: 0;
   background: none;
@@ -49,6 +52,26 @@
   &:focus-visible {
     color: var(--lime);
     outline: none;
+  }
+}
+
+.greeting {
+  padding-inline: 16px;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .greeting > span > span {
+    animation: typeLetter 78ms steps(1, end) backwards;
+  }
+}
+
+@keyframes typeLetter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -185,17 +208,18 @@
   }
 }
 
-.figurineImg {
-  object-fit: cover;
-  mask: url("/sol-launcher-mask.svg") center / contain no-repeat;
+.figure {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   user-select: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .figurineBtn[aria-expanded="false"] .figurineImg {
-    // The first 5/6 of every cycle is a five-second rest.
-    animation: solPlayfulBob 6s ease-in-out infinite;
+  .figurineBtn[aria-expanded="false"] {
+    @include solGestures.idle;
   }
 }
 
@@ -207,23 +231,6 @@
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-}
-
-@keyframes solPlayfulBob {
-  0%,
-  83.333333%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  89% {
-    transform: translateY(-4px) rotate(-5deg);
-  }
-  94% {
-    transform: translateY(-1px) rotate(3deg);
-  }
-  97% {
-    transform: translateY(-2px) rotate(-1deg);
-  }
 }
 
 @keyframes popoverIn {

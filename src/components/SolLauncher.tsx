@@ -8,10 +8,12 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
-import Image from "next/image";
+import SolLauncherFigure from "./SolLauncherFigure";
 import { LuSend, LuStickyNote } from "react-icons/lu";
 import styles from "./SolLauncher.module.scss";
 
+const GREETING = "Hey, I’m Sol";
+const INTRO_DURATION_MS = 4_000;
 const INTRO_DELAY_MS = 60_000;
 const DEFAULT_PROMPT_INTERVAL_MS = 120_000;
 const AUTO_HIDE_POPOVER_MS = 12_000;
@@ -144,10 +146,17 @@ export default function SolLauncher({
     };
   }, [chatOpen, inlineExpanded, intervalMs]);
 
-  // Auto-hide collapsed popover if untouched; stay open if expanded, hovered, focused, or has draft
+  // The greeting has a fixed lifetime, independent of pointer and draft state.
+  useEffect(() => {
+    if (popoverMode !== "intro") return;
+    const id = window.setTimeout(() => setPopoverMode(null), INTRO_DURATION_MS);
+    return () => window.clearTimeout(id);
+  }, [popoverMode]);
+
+  // Keep the editable Ask Sol prompt available while in use.
   useEffect(() => {
     if (
-      !popoverVisible ||
+      popoverMode !== "ask" ||
       inlineExpanded ||
       hoveredOrFocused ||
       draft.trim().length > 0
@@ -158,7 +167,7 @@ export default function SolLauncher({
       setPopoverMode(null);
     }, AUTO_HIDE_POPOVER_MS);
     return () => window.clearTimeout(hideId);
-  }, [popoverMode, popoverVisible, inlineExpanded, hoveredOrFocused, draft]);
+  }, [popoverMode, inlineExpanded, hoveredOrFocused, draft]);
 
   function handlePopoverKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Escape") return;
@@ -197,14 +206,32 @@ export default function SolLauncher({
           role="region"
           aria-label="Quick prompt for Sol"
         >
-          {!inlineExpanded ? (
+          {popoverMode === "intro" ? (
+            <button
+              type="button"
+              className={styles.greeting}
+              onClick={onToggleChat}
+              aria-label={GREETING}
+            >
+              <span aria-hidden="true">
+                {Array.from(GREETING, (letter, index) => (
+                  <span
+                    key={index}
+                    style={{ animationDelay: `${index * 78}ms` }}
+                  >
+                    {letter}
+                  </span>
+                ))}
+              </span>
+            </button>
+          ) : !inlineExpanded ? (
             <>
               <button
                 type="button"
                 className={styles.popoverPromptBtn}
                 onClick={onToggleChat}
               >
-                {popoverMode === "intro" ? "Hey, I’m Sol" : "Ask Sol"}
+                Ask Sol
               </button>
               <button
                 type="button"
@@ -257,13 +284,7 @@ export default function SolLauncher({
         aria-haspopup="dialog"
       >
         <span className={styles.figurineFrame} aria-hidden="true">
-          <Image
-            src="/sol-figurine.webp"
-            alt=""
-            fill
-            sizes="64px"
-            className={styles.figurineImg}
-          />
+          <SolLauncherFigure />
         </span>
       </button>
     </div>

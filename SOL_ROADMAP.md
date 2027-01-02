@@ -2,7 +2,7 @@
 
 | Stage | Visitor experience | Status |
 | --- | --- | --- |
-| 1. Floating launcher | Sol rests alone. After each five-second rest Sol bobs and tilts for one second. “Hey, I’m Sol” appears after one minute, followed by “Ask Sol” at two minutes. Both include a quick note button. Tap Sol any time to open chat. | Implemented |
+| 1. Floating launcher | Sol rests alone. Sol waves, leans, winks, hops and spins the star in a 30-second loop with five seconds of rest between gestures. “Hey, I’m Sol” appears after one minute, followed by “Ask Sol” at two minutes. The greeting types in and disappears after four seconds. Only “Ask Sol” includes a quick note button. Tap Sol any time to open chat. | Implemented |
 | 2. Guided onboarding | Plan my project collects a goal, audience and timeline. Visitors can use shortcuts, type, exit or review a draft before sending. | Implemented |
 | 3. Public knowledge | Answers link to public pages. The server snapshot covers the homepage and sitemap, including products, services, industries, articles and policies. | Implemented with 26 pages and 156 passages |
 | 4. Grounded answers | Gemini or OpenAI receives selected passages. Without a key, Sol can show matching excerpts and guide a project. | Implemented. Live model use depends on credentials |
@@ -11,7 +11,7 @@
 
 ## Release settings
 
-Set NEXT_PUBLIC_SOL_PROMPT_INTERVAL_MS at build time. The default is 120000 milliseconds. Set 0 to disable recurring reminders while keeping the one-time greeting. The prompt hides after 12 seconds when idle. Chat and hidden tabs pause reminders. Reduced motion skips the bounce. No changes are needed to the hero animation.
+Set NEXT_PUBLIC_SOL_PROMPT_INTERVAL_MS at build time. The default is 120000 milliseconds. Set 0 to disable recurring reminders while keeping the one-time greeting. The Ask Sol prompt hides after 12 seconds when idle. Chat and hidden tabs pause reminders. Reduced motion skips the bounce. No changes are needed to the hero animation.
 
 Keep GEMINI_API_KEY or OPENAI_API_KEY on the server. Override models with GEMINI_MODEL or OPENAI_MODEL. Test with public questions before enabling traffic. The chat endpoint accepts recent messages. The separate email form requires submission.
 
