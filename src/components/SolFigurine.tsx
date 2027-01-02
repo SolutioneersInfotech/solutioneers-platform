@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, useRef, type ReactNode, type MouseEvent } from "react";
+import CapabilityStrip from "./CapabilityStrip";
 import Image from "next/image";
 import {
   LuBuilding2,
@@ -67,36 +68,82 @@ const CHECKPOINTS: HeroCheckpoint[] = [
 const ACTIVE_MS = 3800;
 const SLEEP_MS = 3000;
 
-export function HeroSolStage({ onActivate }: { onActivate: () => void }) {
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+export function HeroSolStage({
+  onActivate,
+  children,
+}: {
+  onActivate: () => void;
+  children: ReactNode;
+}) {
+  // Beat zero is the opening rest. Each checkpoint has one active beat
+  // followed by a rest that keeps its newly revealed word visible.
+  const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
-  // phase: "sleep" (3s calm rest) -> "active" (3.8s checkpoint animation)
-  const [phase, setPhase] = useState<"sleep" | "active">("sleep");
-  const [stepIndex, setStepIndex] = useState(0);
+  const [inactive, setInactive] = useState(false);
+  const active = beat % 2 === 1;
+  const remaining = useRef({ beat: 0, ms: SLEEP_MS });
+  const stopped = paused || inactive;
 
   useEffect(() => {
-    if (paused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setInactive(document.hidden || reduced.matches);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (stopped) return;
+    if (remaining.current.beat !== beat) {
+      remaining.current = { beat, ms: active ? ACTIVE_MS : SLEEP_MS };
     }
-
-    const delay = phase === "sleep" ? SLEEP_MS : ACTIVE_MS;
+    const started = performance.now();
     const timer = window.setTimeout(() => {
-      if (phase === "sleep") {
-        setPhase("active");
-      } else {
-        setPhase("sleep");
-        setStepIndex((prev) => (prev + 1) % CHECKPOINTS.length);
-      }
-    }, delay);
+      setBeat(beat === CHECKPOINTS.length * 2 ? 1 : beat + 1);
+    }, remaining.current.ms);
+    return () => {
+      clearTimeout(timer);
+      const elapsed = performance.now() - started;
+      remaining.current.ms = Math.max(0, remaining.current.ms - elapsed);
+    };
+  }, [beat, active, stopped]);
 
-    return () => window.clearTimeout(timer);
-  }, [phase, stepIndex, paused]);
+  return (
+    <>
+      <section className="hero shell" id="home">
+        {children}
+        <HeroArtwork
+          onActivate={onActivate}
+          activeIndex={active ? Math.floor(beat / 2) : -1}
+          setPaused={setPaused}
+          jumpToCheckpoint={(i) => {
+            setPaused(false);
+            setBeat(i * 2 + 1);
+          }}
+        />
+      </section>
+      <CapabilityStrip beat={beat} paused={stopped} duration={ACTIVE_MS} />
+    </>
+  );
+}
 
-  const activeCheckpoint = phase === "active" ? CHECKPOINTS[stepIndex] : null;
+function HeroArtwork({
+  onActivate,
+  activeIndex,
+  setPaused,
+  jumpToCheckpoint,
+}: {
+  onActivate: () => void;
+  activeIndex: number;
+  setPaused: (paused: boolean) => void;
+  jumpToCheckpoint: (index: number) => void;
+}) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const activeCheckpoint = CHECKPOINTS[activeIndex] ?? null;
 
   function handleMouseMove(event: MouseEvent<HTMLButtonElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -106,11 +153,6 @@ export function HeroSolStage({ onActivate }: { onActivate: () => void }) {
       x: Math.max(-10, Math.min(10, -relY * 16)),
       y: Math.max(-10, Math.min(10, relX * 16)),
     });
-  }
-
-  function jumpToCheckpoint(index: number) {
-    setStepIndex(index);
-    setPhase("active");
   }
 
   const icons: Record<CheckpointKey, typeof LuBuilding2> = {
@@ -157,7 +199,13 @@ export function HeroSolStage({ onActivate }: { onActivate: () => void }) {
       )}
 
       {/* Interactive Sol centerpiece */}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
         <button
           type="button"
           className={styles.heroFigurine}
@@ -299,8 +347,8 @@ export function HeroSolStage({ onActivate }: { onActivate: () => void }) {
           </>
         ) : (
           <>
-            <strong>Hey, I’m Sol 👋</strong>Got an idea? Click me and let’s
-            talk it through
+            <strong>Hey, I’m Sol 👋</strong>Got an idea? Click me and let’s talk
+            it through
             <span>→</span>
           </>
         )}
