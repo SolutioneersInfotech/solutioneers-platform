@@ -141,6 +141,11 @@
   .mark[data-active="true"] {
     @include driving;
     color: var(--lime);
+    .wheel {
+      transform-origin: 50px 83px;
+      animation: wheelAngle var(--active) ease-in-out both;
+      animation-play-state: var(--play);
+    }
     .grips {
       transform-origin: 50px 83px;
       animation:
@@ -184,6 +189,16 @@
     transform: rotate(-5deg);
   }
 }
+@keyframes wheelAngle {
+  0%,
+  100% {
+    transform: none;
+  }
+  12%,
+  83% {
+    transform: translateX(13px) skewX(-13deg) scaleX(0.7);
+  }
+}
 @keyframes wheelSize {
   0%,
   100% {
@@ -191,7 +206,7 @@
   }
   12%,
   83% {
-    scale: 1;
+    scale: 0.88;
   }
 }
 @keyframes reveal {
