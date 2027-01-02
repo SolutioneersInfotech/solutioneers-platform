@@ -52,9 +52,6 @@ export default function OfferingPage({
               <a href="#brief" className={`button ${styles.createBrief}`}>
                 Create my project brief <LuArrowDown aria-hidden="true" />
               </a>
-              <a href="#modules" className={styles.browse}>
-                Browse standard modules
-              </a>
             </div>
           </div>
         </header>
